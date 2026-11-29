@@ -106,6 +106,56 @@ public enum HostOffer {
     public static func takesStreams(_ index: Int, offered: Int) -> Bool { index >= 1 && index <= offered }
 }
 
+/// Screen 1 as this Mac's own main screen (Settings, "Screen 1 is this Mac's screen"), not a virtual one.
+public enum HostOwnScreen {
+    /// Whether host [index] (from 1) streams the Mac's own main screen.
+    public static func uses(index: Int, on: Bool) -> Bool { on && index == 1 }
+
+    /// Where a display of [displayW]x[displayH] lands in a stream of [streamW]x[streamH] when it is scaled to fit with
+    /// its shape kept and centred (ScreenCaptureKit's way, preservesAspectRatio), as fractions of the stream (x, y,
+    /// width, height, each 0...1). The Mac's own screen is 16:10 on a MacBook and the phone's window is often 16:9.
+    public static func content(displayW: Double, displayH: Double, streamW: Double, streamH: Double) -> (x: Double, y: Double, w: Double, h: Double) {
+        guard displayW > 0, displayH > 0, streamW > 0, streamH > 0 else { return (0, 0, 1, 1) }
+        let scale = min(streamW / displayW, streamH / displayH)
+        let w = displayW * scale / streamW, h = displayH * scale / streamH
+        return ((1 - w) / 2, (1 - h) / 2, w, h)
+    }
+
+    /// A pointer at fraction ([fx], [fy]) of the stream as a fraction of the display, clamped to it: the bars map to
+    /// the nearest edge.
+    public static func toDisplay(fx: Double, fy: Double, content c: (x: Double, y: Double, w: Double, h: Double)) -> (x: Double, y: Double) {
+        let x = c.w > 0 ? (fx - c.x) / c.w : fx, y = c.h > 0 ? (fy - c.y) / c.h : fy
+        return (min(max(x, 0), 1), min(max(y, 0), 1))
+    }
+}
+
+/// Apps opened from a phone's PC screen open on that screen: macOS puts a new app's windows on its main screen (or
+/// where they were last), which a phone streaming a virtual screen cannot see (a Reddit user, 29 Nov 2026). An app
+/// that starts soon after the phone's last click or key has the windows it opens in the next few seconds moved there.
+public enum LaunchFollow {
+    /// How long after the phone's last click or key an app's start counts as the phone's.
+    public static let inputWindow = 8.0
+    /// How long after the start new windows are still moved.
+    public static let windowsFor = 6.0
+
+    /// Whether an app started [sinceInput] seconds after the phone's last click or key is the phone's.
+    public static func follows(sinceInput: Double?) -> Bool {
+        guard let s = sinceInput else { return false }
+        return s >= 0 && s <= inputWindow
+    }
+
+    /// Where a window at [window] (global points, top-left origin) goes on [screen]: kept where it is if it is already
+    /// mostly there (nil), else centred on it, shrunk to fit inside it with a small margin.
+    public static func place(window: (x: Double, y: Double, w: Double, h: Double), screen: (x: Double, y: Double, w: Double, h: Double)) -> (x: Double, y: Double, w: Double, h: Double)? {
+        guard window.w > 0, window.h > 0, screen.w > 0, screen.h > 0 else { return nil }
+        let ix = max(0, min(window.x + window.w, screen.x + screen.w) - max(window.x, screen.x))
+        let iy = max(0, min(window.y + window.h, screen.y + screen.h) - max(window.y, screen.y))
+        if ix * iy >= 0.5 * window.w * window.h { return nil }
+        let w = min(window.w, screen.w * 0.94), h = min(window.h, screen.h * 0.94)
+        return (screen.x + (screen.w - w) / 2, screen.y + (screen.h - h) / 2, w, h)
+    }
+}
+
 /// The Pocket XR PC helper's protocol (port 47610; its source is pc-helper/PocketXrPcHelper.cs in the Android repo).
 public enum PcHelperWire {
     public static let port: UInt16 = 47610

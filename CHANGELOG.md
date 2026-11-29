@@ -2,6 +2,21 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## Unreleased
+
+From a Reddit report (an XREAL Aura puck streaming this Mac's screens, 29 Nov 2026).
+
+- **Screen 1 can be this Mac's own screen.** Settings, "Screen 1 is this Mac's own screen" (off by default): the phone's
+  first PC screen shows the Mac's main screen, the one with the menu bar, instead of an extra screen. It is scaled to
+  the phone's window with its shape kept, and the phone's pointer skips the bars at the sides (HostOwnScreen). The
+  other screens stay extra screens.
+- **Apps opened from a phone's PC screen open there.** macOS put a newly opened app's windows on the Mac's main screen,
+  which the phone could not see. An app that starts within 8 s of the phone's last click or key now has the windows it
+  opens in its first 6 s moved to the screen that phone streams, centred and shrunk to fit (LaunchFollower,
+  LaunchFollow). Each window is moved once, so it can be moved back. Uses Accessibility, which the phone's mouse and
+  keys already need. Windows of apps that were already open are left alone.
+- Not compiled yet: the Air was not reachable. Core checks written for both; nothing tried on a Mac.
+
 ## 0.5.13
 
 Details: [docs/release-notes-0.5.13.md](docs/release-notes-0.5.13.md). From a Reddit report (XREAL 1S, M4 Pro MacBook

@@ -940,6 +940,12 @@ struct SettingsHelpPane: View {
                 SettingsSegmented(selection: $store.s.phoneScreens, values: Array(HostOffer.range), label: "Screens for your phone") { n in "\(n)" }
             }
             SettingsDivider()
+            SettingsToggleRow(
+                "Screen 1 is this Mac's own screen",
+                note: "Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. The others stay extra screens. Takes effect the next time your phone opens screen 1.",
+                isOn: $store.s.phoneOwnScreen
+            )
+            SettingsDivider()
             SettingsRow("Version", note: "Free and open source, GPL-3.0.") {
                 Text(state.version)
                     .font(Font.system(size: 14, weight: .regular).monospacedDigit())

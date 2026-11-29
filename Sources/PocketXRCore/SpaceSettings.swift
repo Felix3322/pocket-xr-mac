@@ -257,6 +257,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// How many screens this Mac offers a phone (its PC screens), 1 to 6: that many hosts run and are announced.
     /// Changes take effect at once; a host whose phone is streaming stops only when that stream ends.
     public var phoneScreens = HostOffer.defaultCount
+    /// Screen 1 for a phone shows this Mac's own main screen (the one with the menu bar) instead of a virtual screen.
+    /// Off by default. Asked for by a Reddit user streaming to an Aura puck (29 Nov 2026).
+    public var phoneOwnScreen = false
     public var tourSeen = false
     /// The control panel opens on the Mac's screen when Pocket XR starts.
     public var panelAtStart = true
@@ -413,6 +416,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         launchAtLogin = try c.decodeIfPresent(Bool.self, forKey: .launchAtLogin) ?? d.launchAtLogin
         stayAwakeOnAdapter = try c.decodeIfPresent(Bool.self, forKey: .stayAwakeOnAdapter) ?? d.stayAwakeOnAdapter
         phoneScreens = try c.decodeIfPresent(Int.self, forKey: .phoneScreens) ?? d.phoneScreens
+        phoneOwnScreen = try c.decodeIfPresent(Bool.self, forKey: .phoneOwnScreen) ?? d.phoneOwnScreen
         tourSeen = try c.decodeIfPresent(Bool.self, forKey: .tourSeen) ?? d.tourSeen
         offsetYawDeg = try c.decodeIfPresent(Double.self, forKey: .offsetYawDeg) ?? d.offsetYawDeg
         offsetPitchDeg = try c.decodeIfPresent(Double.self, forKey: .offsetPitchDeg) ?? d.offsetPitchDeg
