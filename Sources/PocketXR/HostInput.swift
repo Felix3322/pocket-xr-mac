@@ -30,6 +30,7 @@ final class HostInput: @unchecked Sendable {
     private(set) var sent = 0
     private var logged = 0
     private var warned = false
+    private var loggedAct = false
 
     /// One control message's input payload: input packets one after another.
     func handle(_ data: UnsafeRawBufferPointer) {
@@ -84,6 +85,7 @@ final class HostInput: @unchecked Sendable {
             moveTo(CGPoint(x: x, y: y))
         case Self.buttonDown where p.count >= 1, Self.buttonUp where p.count >= 1:
             if type == Self.buttonDown { LaunchFollower.shared.phoneActed(on: display) }
+            if !loggedAct { loggedAct = true; plog("host: input: first click from the phone, on display \(display)") }
             button(Int(p[0]), down: type == Self.buttonDown)
         case Self.scroll where p.count >= 2:
             scrollBy(vertical: Self.be16(p, 0), horizontal: 0)

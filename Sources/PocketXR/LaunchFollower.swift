@@ -29,14 +29,17 @@ final class LaunchFollower: @unchecked Sendable {
             guard let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
             self?.started(app)
         }
+        plog("host: watching for apps starting, to put them on the phone's screen")
     }
 
     private func started(_ app: NSRunningApplication) {
         lock.lock(); let display = lastDisplay; let at = lastAt; lock.unlock()
         let since = at.map { Date().timeIntervalSince($0) }
         let name = app.localizedName ?? app.bundleIdentifier ?? "an app"
-        // Only while a phone has used one of this Mac's screens: then each start says what it did, once.
-        guard display != 0 else { return }
+        guard display != 0 else {
+            plog("host: \(name) started; no click or key from a phone yet: left where macOS puts it")
+            return
+        }
         guard LaunchFollow.follows(sinceInput: since) else {
             plog(String(format: "host: %@ started %.0f s after the phone's last click or key: left where macOS puts it", name, since ?? -1))
             return
