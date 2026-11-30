@@ -354,7 +354,11 @@ final class HostServer: @unchecked Sendable {
         plog("host \(index): \(resume ? "resume" : "launch") \(s.width)x\(s.height)@\(s.fps), virtual display asked \(q["virtualdisplay"] ?? "0")")
         // The virtual screen made ready now, while RTSP goes on (bringing one out can take seconds).
         let i = index, m = HostScreens.Mode.clamped(s.width, s.height, s.fps)
-        DispatchQueue.global(qos: .userInitiated).async { [shared] in _ = shared.screens.prepare(i, m) }
+        // Screen 1 as this Mac's own screen needs none: one made anyway came out beside the Mac's screens and macOS changed
+        // the built-in's mode mid-stream (1280x800 to 1440x900 on the Air, 29 Nov 2026).
+        if !HostOwnScreen.uses(index: index, on: shared.ownScreen) {
+            DispatchQueue.global(qos: .userInitiated).async { [shared] in _ = shared.screens.prepare(i, m) }
+        }
         return .success("rtsp://\(local):\(rtspPort)")
     }
 
