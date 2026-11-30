@@ -48,6 +48,23 @@ func pcScreenChecks() {
     let bar = HostOwnScreen.toDisplay(fx: 0.01, fy: 1.2, content: mbp)
     check(near(bar.x, 0) && near(bar.y, 1), "in a bar or past the edge: clamped to the screen")
 
+    // 0.5.15: the phone asks for one of the Mac's own screens per PC screen, external monitors included (#214).
+    check(HostOwnScreen.wanted(index: 2, setting: false, asked: "0"), "the phone's Its own: any host")
+    check(!HostOwnScreen.wanted(index: 2, setting: false, asked: "1") && !HostOwnScreen.wanted(index: 2, setting: false, asked: nil),
+          "a new screen asked, or no flag (plain Moonlight): a new screen")
+    check(HostOwnScreen.wanted(index: 1, setting: true, asked: "1"), "the Mac's setting still makes host 1 its own screen")
+    let air = HostOwnScreen.Physical(id: 1, builtIn: true, main: false, x: 0, y: 0)
+    let hdmi = HostOwnScreen.Physical(id: 7, builtIn: false, main: true, x: 1440, y: 0)
+    let usbc = HostOwnScreen.Physical(id: 5, builtIn: false, main: false, x: -1920, y: 0)
+    check(HostOwnScreen.ordered([hdmi, usbc, air]) == [1, 7, 5], "built-in first, then the main one, then the rest")
+    check(HostOwnScreen.ordered([hdmi, usbc]) == [7, 5], "no built-in (a Mac mini): the main one first")
+    let left = HostOwnScreen.Physical(id: 9, builtIn: false, main: false, x: -1920, y: 0)
+    let right = HostOwnScreen.Physical(id: 3, builtIn: false, main: false, x: 2560, y: 0)
+    check(HostOwnScreen.ordered([right, left, air]) == [1, 9, 3], "the rest left to right")
+    check(HostOwnScreen.pick(index: 2, ordered: [1, 7, 5]) == 7 && HostOwnScreen.pick(index: 1, ordered: [1, 7, 5]) == 1, "host N shows the Nth")
+    check(HostOwnScreen.pick(index: 3, ordered: [1, 7]) == nil && HostOwnScreen.pick(index: 0, ordered: [1]) == nil, "fewer screens: none, not screen 1 again")
+    check(!HostOwnScreen.tooFewText(index: 3, count: 2).contains(":"), "the refusal has no colon")
+
     // Apps opened from a phone's PC screen go to that screen (29 Nov 2026).
     check(LaunchFollow.follows(sinceInput: 0.4) && LaunchFollow.follows(sinceInput: 8), "an app started just after the phone's click is the phone's")
     check(!LaunchFollow.follows(sinceInput: 8.5) && !LaunchFollow.follows(sinceInput: nil) && !LaunchFollow.follows(sinceInput: -1),

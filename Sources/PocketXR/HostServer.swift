@@ -46,6 +46,9 @@ final class HostServer: @unchecked Sendable {
         var audio: HostAudio?
         var input = HostInput()
         var display: CGDirectDisplayID?
+        /// One of this Mac's own screens, not a new one (0.5.15, HostOwnScreen.wanted), and which: chosen at launch.
+        var own = false
+        var ownDisplay: CGDirectDisplayID = 0
         var repeatTimer: DispatchSourceTimer?
         var testTimers: [DispatchSourceTimer] = []
         var stats: DispatchSourceTimer?
@@ -336,6 +339,19 @@ final class HostServer: @unchecked Sendable {
             HostPermissions.show(because: "Your phone tried to show this Mac's screen.")
             return .failure(Refusal(text: HostPermissions.refusalText))
         }
+        // 0.5.15: one of this Mac's own screens when the phone asks for it (Screen "Its own") or the Mac's setting does
+        // for host 1. Host N shows the Nth (HostOwnScreen.ordered): the built-in screen, then the external monitors.
+        let own = HostOwnScreen.wanted(index: index, setting: shared.ownScreen, asked: q["virtualdisplay"])
+        var ownDisplay: CGDirectDisplayID = 0
+        if own {
+            let screens = HostOwnScreens.list()
+            plog("host \(index): the Mac's own screens: " + (screens.isEmpty ? "none" : screens.map { "\($0.name) (\($0.id))" }.joined(separator: ", ")))
+            guard let id = HostOwnScreen.pick(index: index, ordered: screens.map { $0.id }) else {
+                plog("host \(index): launch refused: its own screen \(index) asked, the Mac has \(screens.count)")
+                return .failure(Refusal(text: HostOwnScreen.tooFewText(index: index, count: screens.count)))
+            }
+            ownDisplay = id
+        }
         lock.lock()
         // A resume is a new start here too: the phone gave a new key, and a start still under way is ended first.
         if let s = session { stopLocked(s, resume ? "the phone resumed" : "a new launch"); session = nil }
@@ -348,6 +364,8 @@ final class HostServer: @unchecked Sendable {
         s.pingPayload = Self.hex(Self.random(8))
         s.connectData = UInt32.random(in: 1..<UInt32(Int32.max))
         s.keepsAwake = true
+        s.own = own
+        s.ownDisplay = ownDisplay
         lock.unlock()
         // Woken by the phone, the Mac is only half awake with its screens off: wake it fully, and keep it so.
         HostAwake.streamStarted()
@@ -356,7 +374,7 @@ final class HostServer: @unchecked Sendable {
         let i = index, m = HostScreens.Mode.clamped(s.width, s.height, s.fps)
         // Screen 1 as this Mac's own screen needs none: one made anyway came out beside the Mac's screens and macOS changed
         // the built-in's mode mid-stream (1280x800 to 1440x900 on the Air, 29 Nov 2026).
-        if !HostOwnScreen.uses(index: index, on: shared.ownScreen) {
+        if !own {
             DispatchQueue.global(qos: .userInitiated).async { [shared] in _ = shared.screens.prepare(i, m) }
         }
         return .success("rtsp://\(local):\(rtspPort)")
@@ -479,10 +497,10 @@ final class HostServer: @unchecked Sendable {
         guard let video = s.video, let control = s.control else { return }
         // The phone's window: the virtual display at its shape; the main display (scaled) if none could be made.
         let mode = HostScreens.Mode.clamped(s.width, s.height, s.fps)
-        // Screen 1 as this Mac's own main screen (Settings): no virtual screen, the main one scaled to fit the window.
-        let own = HostOwnScreen.uses(index: index, on: shared.ownScreen)
-        if own { plog("host \(index): showing this Mac's own screen (display \(CGMainDisplayID())), scaled into \(mode)") }
-        let display = own ? CGMainDisplayID() : shared.screens.stream(index, mode)
+        // One of this Mac's own screens (chosen at launch): no virtual screen, that one scaled to fit the window.
+        let own = s.own
+        if own { plog("host \(index): showing this Mac's own screen (display \(s.ownDisplay)), scaled into \(mode)") }
+        let display = own ? s.ownDisplay : shared.screens.stream(index, mode)
         lock.lock()
         let ended = s.ended
         if !ended { s.display = own ? nil : display }
@@ -494,7 +512,7 @@ final class HostServer: @unchecked Sendable {
         }
         let capDisplay = display ?? CGMainDisplayID()
         s.input.display = capDisplay
-        // The main screen is scaled with its shape kept, so the phone's pointer skips the bars (HostOwnScreen.content).
+        // The Mac's own screen is scaled with its shape kept, so the phone's pointer skips the bars (HostOwnScreen.content).
         if display == nil || own { s.input.letterboxIn = (width: s.width, height: s.height) } else { s.input.letterboxIn = nil }
         let input = s.input
         control.input = { input.handle($0) }
@@ -540,13 +558,13 @@ final class HostServer: @unchecked Sendable {
         capture.onAudio = { [weak audio] sb in audio?.captured(sb) }
         let (w, h, fps) = (s.width, s.height, s.fps)
         Task {
-            var why = await capture.start(display: capDisplay, width: w, height: h, fps: fps, sound: true)
+            var why = await capture.start(display: capDisplay, width: w, height: h, fps: fps, sound: true, exact: own)
             // Screens just woken (the phone woke this Mac) can take a few seconds to be offered for capture.
             var tries = 0
             while why != nil, tries < 8, !s.ended {
                 tries += 1
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
-                why = await capture.start(display: capDisplay, width: w, height: h, fps: fps, sound: true)
+                why = await capture.start(display: capDisplay, width: w, height: h, fps: fps, sound: true, exact: own)
             }
             if tries > 0, why == nil { plog("host \(i): the picture came after \(tries) s (screens waking)") }
             if let why {
