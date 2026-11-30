@@ -24,6 +24,44 @@ func pcScreenChecks() {
     check(PcHost(name: "M", address: "10.0.0.2", port: 47989).moonlightAddress == "10.0.0.2", "the usual port is left out")
     check(PcHostAddress.ports(3) == [47989, 48989, 49989] && PcHostAddress.ports(6).last == 52989, "Apollo ports 1000 apart")
 
+    // Screen 1 as this Mac's own screen (29 Nov 2026).
+    check(!SpaceSettings().phoneOwnScreen, "the Mac's own screen is off by default")
+    check(HostOwnScreen.uses(index: 1, on: true) && !HostOwnScreen.uses(index: 2, on: true) && !HostOwnScreen.uses(index: 1, on: false),
+          "only screen 1 shows the Mac's own screen, and only when turned on")
+    let old = try! JSONDecoder().decode(SpaceSettings.self, from: Data("{}".utf8))
+    check(!old.phoneOwnScreen, "an older settings file: off")
+    var on = SpaceSettings(); on.phoneOwnScreen = true
+    let back = try! JSONDecoder().decode(SpaceSettings.self, from: try! JSONEncoder().encode(on))
+    check(back.phoneOwnScreen, "kept in the settings file")
+    let mbp = HostOwnScreen.content(displayW: 1440, displayH: 900, streamW: 1920, streamH: 1080)
+    check(near(mbp.y, 0) && near(mbp.h, 1) && near(mbp.w, 0.9) && near(mbp.x, 0.05), "a 16:10 screen in a 16:9 stream: bars left and right")
+    let tall = HostOwnScreen.content(displayW: 1920, displayH: 1080, streamW: 1920, streamH: 1200)
+    check(near(tall.x, 0) && near(tall.w, 1) && near(tall.h, 0.9) && near(tall.y, 0.05), "a 16:9 screen in a 16:10 stream: bars above and below")
+    let sameShape = HostOwnScreen.content(displayW: 2560, displayH: 1440, streamW: 1920, streamH: 1080)
+    check(near(sameShape.x, 0) && near(sameShape.y, 0) && near(sameShape.w, 1) && near(sameShape.h, 1), "the same shape: no bars")
+    let none = HostOwnScreen.content(displayW: 0, displayH: 900, streamW: 1920, streamH: 1080)
+    check(none.x == 0 && none.y == 0 && none.w == 1 && none.h == 1, "no size: the whole stream")
+    let mid = HostOwnScreen.toDisplay(fx: 0.5, fy: 0.5, content: mbp)
+    check(near(mid.x, 0.5) && near(mid.y, 0.5), "the middle stays the middle")
+    let edge = HostOwnScreen.toDisplay(fx: 0.05, fy: 0, content: mbp)
+    check(near(edge.x, 0) && near(edge.y, 0), "the picture's left edge is the screen's")
+    let bar = HostOwnScreen.toDisplay(fx: 0.01, fy: 1.2, content: mbp)
+    check(near(bar.x, 0) && near(bar.y, 1), "in a bar or past the edge: clamped to the screen")
+
+    // Apps opened from a phone's PC screen go to that screen (29 Nov 2026).
+    check(LaunchFollow.follows(sinceInput: 0.4) && LaunchFollow.follows(sinceInput: 8), "an app started just after the phone's click is the phone's")
+    check(!LaunchFollow.follows(sinceInput: 8.5) && !LaunchFollow.follows(sinceInput: nil) && !LaunchFollow.follows(sinceInput: -1),
+          "long after, never, or a clock oddity: left alone")
+    let screen = (x: 1440.0, y: 0.0, w: 1920.0, h: 1080.0)
+    let onMain = LaunchFollow.place(window: (x: 100, y: 100, w: 800, h: 600), screen: screen)!
+    check(near(onMain.x, 1440 + 560) && near(onMain.y, 240) && near(onMain.w, 800) && near(onMain.h, 600), "a window on the main screen: centred on the PC screen")
+    let big = LaunchFollow.place(window: (x: 0, y: 0, w: 2560, h: 1600), screen: screen)!
+    check(near(big.w, 1920 * 0.94) && near(big.h, 1080 * 0.94) && near(big.x, 1440 + 1920 * 0.03), "too big: shrunk to fit with a margin")
+    check(LaunchFollow.place(window: (x: 1500, y: 50, w: 800, h: 600), screen: screen) == nil, "already on the PC screen: left where it is")
+    check(LaunchFollow.place(window: (x: 1200, y: 50, w: 800, h: 600), screen: screen) == nil, "mostly there: left")
+    check(LaunchFollow.place(window: (x: 900, y: 50, w: 800, h: 600), screen: screen) != nil, "mostly elsewhere: moved")
+    check(LaunchFollow.place(window: (x: 0, y: 0, w: 0, h: 0), screen: screen) == nil, "no size: left")
+
     // Screens this Mac offers a phone: the hosts to start and stop.
     check(HostOffer.basePorts == [50989, 51989, 52989, 53989, 54989, 55989], "host ports: 50989 and on, 1000 apart, six")
     check(HostOffer.defaultCount == 3 && SpaceSettings().phoneScreens == 3, "three screens offered by default, as before")

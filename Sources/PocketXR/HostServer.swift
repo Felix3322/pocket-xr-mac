@@ -354,7 +354,11 @@ final class HostServer: @unchecked Sendable {
         plog("host \(index): \(resume ? "resume" : "launch") \(s.width)x\(s.height)@\(s.fps), virtual display asked \(q["virtualdisplay"] ?? "0")")
         // The virtual screen made ready now, while RTSP goes on (bringing one out can take seconds).
         let i = index, m = HostScreens.Mode.clamped(s.width, s.height, s.fps)
-        DispatchQueue.global(qos: .userInitiated).async { [shared] in _ = shared.screens.prepare(i, m) }
+        // Screen 1 as this Mac's own screen needs none: one made anyway came out beside the Mac's screens and macOS changed
+        // the built-in's mode mid-stream (1280x800 to 1440x900 on the Air, 29 Nov 2026).
+        if !HostOwnScreen.uses(index: index, on: shared.ownScreen) {
+            DispatchQueue.global(qos: .userInitiated).async { [shared] in _ = shared.screens.prepare(i, m) }
+        }
         return .success("rtsp://\(local):\(rtspPort)")
     }
 
@@ -475,18 +479,23 @@ final class HostServer: @unchecked Sendable {
         guard let video = s.video, let control = s.control else { return }
         // The phone's window: the virtual display at its shape; the main display (scaled) if none could be made.
         let mode = HostScreens.Mode.clamped(s.width, s.height, s.fps)
-        let display = shared.screens.stream(index, mode)
+        // Screen 1 as this Mac's own main screen (Settings): no virtual screen, the main one scaled to fit the window.
+        let own = HostOwnScreen.uses(index: index, on: shared.ownScreen)
+        if own { plog("host \(index): showing this Mac's own screen (display \(CGMainDisplayID())), scaled into \(mode)") }
+        let display = own ? CGMainDisplayID() : shared.screens.stream(index, mode)
         lock.lock()
         let ended = s.ended
-        if !ended { s.display = display }
+        if !ended { s.display = own ? nil : display }
         lock.unlock()
         if ended {
             plog("host \(index): a start ended before its screen was ready")
-            if display != nil { shared.screens.idle(index) }
+            if display != nil, !own { shared.screens.idle(index) }
             return
         }
         let capDisplay = display ?? CGMainDisplayID()
         s.input.display = capDisplay
+        // The main screen is scaled with its shape kept, so the phone's pointer skips the bars (HostOwnScreen.content).
+        if display == nil || own { s.input.letterboxIn = (width: s.width, height: s.height) } else { s.input.letterboxIn = nil }
         let input = s.input
         control.input = { input.handle($0) }
         guard let encoder = HostEncoder(width: s.width, height: s.height, fps: s.fps, kbps: s.kbps, codec: s.codec, onFrame: { [weak s] frame, key, taken in
@@ -601,6 +610,12 @@ final class HostShared: @unchecked Sendable {
         set { offerLock.lock(); offeredCount = newValue; offerLock.unlock() }
     }
     let maxFps: Int
+    private var ownScreenOn = false
+    /// Screen 1 shows this Mac's own main screen (Settings), not a virtual one; read when a stream starts.
+    var ownScreen: Bool {
+        get { offerLock.lock(); defer { offerLock.unlock() }; return ownScreenOn }
+        set { offerLock.lock(); ownScreenOn = newValue; offerLock.unlock() }
+    }
 
     init?(name: String) {
         guard let id = HostIdentity.load() else { return nil }

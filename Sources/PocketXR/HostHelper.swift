@@ -234,6 +234,8 @@ final class HostHelper: @unchecked Sendable {
                 return encode(["ok": false, "why": "no such screen"])
             }
             let mode = HostScreens.Mode.clamped(Self.number(req["width"]) ?? 1920, Self.number(req["height"]) ?? 1080, Self.number(req["fps"]) ?? 60)
+            // This Mac's own screen needs no virtual screen made ready.
+            if HostOwnScreen.uses(index: i + 1, on: shared.ownScreen) { return encode(["ok": true, "screen": i + 1]) }
             guard shared.screens.prepare(i + 1, mode) != nil else { return encode(["ok": false, "why": "the virtual screen could not be made"]) }
             return encode(["ok": true, "screen": i + 1])
         case "screens-setup":
@@ -380,6 +382,15 @@ final class HostService: @unchecked Sendable {
         matchOffer()
     }
 
+    /// Screen 1 shows this Mac's own main screen (Settings); the next stream on it takes it. Main thread.
+    private(set) var ownScreen = false
+    func setOwnScreen(_ on: Bool) {
+        guard on != ownScreen else { return }
+        ownScreen = on
+        shared?.ownScreen = on
+        plog("host: screen 1 for a phone: \(on ? "this Mac's own screen" : "a virtual screen") from its next stream")
+    }
+
     /// Starts and stops hosts so [offered] run (HostOffer.plan). Main thread.
     private func matchOffer() {
         guard let s = shared else { return }
@@ -413,6 +424,7 @@ final class HostService: @unchecked Sendable {
         s.pins.ask = { port in Self.askPin(port: port) }
         s.pins.dismiss = { Self.closePinBox() }
         s.offered = offered
+        s.ownScreen = ownScreen
         hosts = []
         matchOffer()
         readNetworkWake()

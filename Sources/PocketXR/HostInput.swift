@@ -20,6 +20,9 @@ final class HostInput: @unchecked Sendable {
         let b = display != 0 ? CGDisplayBounds(display) : .zero
         return b.width > 0 && b.height > 0 ? b : CGDisplayBounds(CGMainDisplayID())
     }
+    /// The stream's size when the display is scaled into it with bars (this Mac's own screen, HostOwnScreen): the
+    /// phone's pointer is mapped past the bars. Nil for a virtual screen at the window's own shape.
+    var letterboxIn: (width: Int, height: Int)?
     private let source = CGEventSource(stateID: .hidSystemState)
     private var buttons: Set<CGMouseButton> = []
     private var flags: CGEventFlags = []
@@ -27,6 +30,7 @@ final class HostInput: @unchecked Sendable {
     private(set) var sent = 0
     private var logged = 0
     private var warned = false
+    private var loggedAct = false
 
     /// One control message's input payload: input packets one after another.
     func handle(_ data: UnsafeRawBufferPointer) {
@@ -61,8 +65,14 @@ final class HostInput: @unchecked Sendable {
             let w = max(1, Self.be16(p, 6) + 1), h = max(1, Self.be16(p, 8) + 1)
             let a = area
             noteMoved(a)
-            moveTo(CGPoint(x: a.minX + CGFloat(x) * (a.width - 1) / CGFloat(max(1, w - 1)),
-                           y: a.minY + CGFloat(y) * (a.height - 1) / CGFloat(max(1, h - 1))))
+            var fx = Double(x) / Double(max(1, w - 1)), fy = Double(y) / Double(max(1, h - 1))
+            if let box = letterboxIn {
+                let c = HostOwnScreen.content(displayW: Double(a.width), displayH: Double(a.height), streamW: Double(box.width), streamH: Double(box.height))
+                let d = HostOwnScreen.toDisplay(fx: fx, fy: fy, content: c)
+                fx = d.x
+                fy = d.y
+            }
+            moveTo(CGPoint(x: a.minX + CGFloat(fx) * (a.width - 1), y: a.minY + CGFloat(fy) * (a.height - 1)))
         case Self.relMove where p.count >= 4:
             let a = area
             noteMoved(a)
@@ -74,6 +84,8 @@ final class HostInput: @unchecked Sendable {
             y = min(max(y, a.minY), a.maxY - 1)
             moveTo(CGPoint(x: x, y: y))
         case Self.buttonDown where p.count >= 1, Self.buttonUp where p.count >= 1:
+            if type == Self.buttonDown { LaunchFollower.shared.phoneActed(on: display) }
+            if !loggedAct { loggedAct = true; plog("host: input: first click from the phone, on display \(display)") }
             button(Int(p[0]), down: type == Self.buttonDown)
         case Self.scroll where p.count >= 2:
             scrollBy(vertical: Self.be16(p, 0), horizontal: 0)
@@ -81,8 +93,10 @@ final class HostInput: @unchecked Sendable {
             scrollBy(vertical: 0, horizontal: Self.be16(p, 0))
         case Self.keyDown where p.count >= 4, Self.keyUp where p.count >= 4:
             let vk = Int(p[1]) | Int(p[2]) << 8
+            if type == Self.keyDown { LaunchFollower.shared.phoneActed(on: display) }
             key(vk & 0xFF, down: type == Self.keyDown, modifiers: p[3])
         case Self.text where !p.isEmpty:
+            LaunchFollower.shared.phoneActed(on: display)
             typeText(String(decoding: p, as: UTF8.self))
         default:
             break
