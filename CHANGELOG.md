@@ -2,9 +2,10 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
-## Unreleased
+## 0.5.14
 
-From a Reddit report (an XREAL Aura puck streaming this Mac's screens, 29 Nov 2026).
+Details: [docs/release-notes-0.5.14.md](docs/release-notes-0.5.14.md). From a Reddit report (an XREAL Aura puck
+streaming this Mac's screens, 29 Nov 2026).
 
 - **Screen 1 can be this Mac's own screen.** Settings, "Screen 1 is this Mac's own screen" (off by default): the phone's
   first PC screen shows the Mac's main screen, the one with the menu bar, instead of an extra screen. It is scaled to
@@ -15,8 +16,10 @@ From a Reddit report (an XREAL Aura puck streaming this Mac's screens, 29 Nov 20
   opens in its first 6 s moved to the screen that phone streams, centred and shrunk to fit (LaunchFollower,
   LaunchFollow). Each window is moved once, so it can be moved back. Uses Accessibility, which the phone's mouse and
   keys already need. Windows of apps that were already open are left alone.
-- Compiled on the Intel Air (no errors) and the core checks pass (1603). The settings row renders. Not yet tried with a
-  phone streaming.
+- Each app start while a phone uses this Mac's screens logs what the follower did with it, and why.
+- Tried on Mike's Intel Air with his Aura puck: screen 1 streamed the Air's own screen with sound and input, with no
+  extra screen made beside it; Books opened from the glasses landed on the PC screen (macOS put it there, so the
+  follower had nothing to move; a move itself not yet seen). Core checks pass (1603).
 
 ## 0.5.13
 
