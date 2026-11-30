@@ -34,12 +34,24 @@ final class LaunchFollower: @unchecked Sendable {
     private func started(_ app: NSRunningApplication) {
         lock.lock(); let display = lastDisplay; let at = lastAt; lock.unlock()
         let since = at.map { Date().timeIntervalSince($0) }
-        guard LaunchFollow.follows(sinceInput: since), display != 0 else { return }
-        // Only to the main screen when that is what the phone streams (screen 1 as this Mac's own): nothing to move.
-        guard display != CGMainDisplayID() else { return }
-        guard HostPermissions.inputAllowed else { return }
         let name = app.localizedName ?? app.bundleIdentifier ?? "an app"
+        // Only while a phone has used one of this Mac's screens: then each start says what it did, once.
+        guard display != 0 else { return }
+        guard LaunchFollow.follows(sinceInput: since) else {
+            plog(String(format: "host: %@ started %.0f s after the phone's last click or key: left where macOS puts it", name, since ?? -1))
+            return
+        }
+        // Only to the main screen when that is what the phone streams (screen 1 as this Mac's own): nothing to move.
+        guard display != CGMainDisplayID() else {
+            plog("host: \(name) started while the phone shows this Mac's own screen: left where it is")
+            return
+        }
+        guard HostPermissions.inputAllowed else {
+            plog("host: \(name) started, but Pocket XR is not allowed Accessibility: its windows cannot be moved")
+            return
+        }
         plog(String(format: "host: %@ started %.1f s after the phone's last click or key: its new windows go to the phone's screen (display %u)", name, since ?? 0, display))
+        var any = false
         let element = AXUIElementCreateApplication(app.processIdentifier)
         var moved = Set<UInt>()
         let until = Date().addingTimeInterval(LaunchFollow.windowsFor)
@@ -51,6 +63,7 @@ final class LaunchFollower: @unchecked Sendable {
                     let key: UInt = CFHash(w)
                     guard !moved.contains(key), let frame = Self.frame(of: w) else { continue }
                     moved.insert(key)
+                    any = true
                     guard let to = LaunchFollow.place(window: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)),
                                                       screen: (Double(screen.minX), Double(screen.minY), Double(screen.width), Double(screen.height))) else { continue }
                     Self.set(w, CGRect(x: to.x, y: to.y, width: to.w, height: to.h))
@@ -58,6 +71,7 @@ final class LaunchFollower: @unchecked Sendable {
                 }
             }
             if Date() < until { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { look() } }
+            else if !any { plog("host: \(name): no window seen through Accessibility in \(Int(LaunchFollow.windowsFor)) s") }
         }
         look()
     }
