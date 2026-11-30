@@ -942,7 +942,7 @@ struct SettingsHelpPane: View {
             SettingsDivider()
             SettingsToggleRow(
                 "Screen 1 is this Mac's own screen",
-                note: "Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. The others stay extra screens. Takes effect the next time your phone opens screen 1.",
+                note: "Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.",
                 isOn: $store.s.phoneOwnScreen
             )
             SettingsDivider()

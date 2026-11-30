@@ -19,9 +19,12 @@ final class HostCapture: NSObject, SCStreamOutput, SCStreamDelegate, @unchecked 
     private(set) var error = ""
 
     /// Starts capturing [display] at [width]x[height] (its own size: no scaling) up to [fps]. Nil when it runs, else why not.
-    func start(display: CGDirectDisplayID, width: Int, height: Int, fps: Int, sound: Bool) async -> String? {
+    /// [exact] (one of the Mac's own screens, 0.5.15): that display or none, never the main one in its place, which
+    /// would show another screen than the one asked for.
+    func start(display: CGDirectDisplayID, width: Int, height: Int, fps: Int, sound: Bool, exact: Bool = false) async -> String? {
         do {
             let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: false)
+            if exact, !content.displays.contains(where: { $0.displayID == display }) { return "display \(display) not offered for capture" }
             guard let d = content.displays.first(where: { $0.displayID == display }) ?? content.displays.first else {
                 return "no display to capture"
             }

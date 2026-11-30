@@ -2,7 +2,20 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
-## 0.5.14
+## 0.5.15
+
+Details: [docs/release-notes-0.5.15.md](docs/release-notes-0.5.15.md). From pocket-xr/pocket-xr#214 and a Reddit user
+(the MacBook's own screen showed on the phone, its external monitors never did).
+
+- **External monitors on the phone.** A phone PC screen set to Screen "Its own" (Pocket XR 1.6.51, virtualDisplay=0)
+  now shows one of this Mac's own screens instead of an extra one: host 1 the built-in screen (or the main one on a Mac
+  without one), host 2 the next monitor, then left to right as System Settings arranges them (HostOwnScreen.ordered,
+  HostOwnScreens). Before, the phone's flag was only logged and only host 1 could show the main screen. The Mac's
+  "Screen 1 is this Mac's own screen" still works as before. The glasses, Pocket XR's own screens and mirror copies
+  are never offered. Asked for a screen the Mac doesn't have, the launch is refused with a message saying so, instead
+  of showing screen 1 twice; the capture never falls back to the main screen for an own screen.
+- Not yet tried with an external monitor.
+
 
 Details: [docs/release-notes-0.5.14.md](docs/release-notes-0.5.14.md). From a Reddit report (an XREAL Aura puck
 streaming this Mac's screens, 29 Nov 2026).

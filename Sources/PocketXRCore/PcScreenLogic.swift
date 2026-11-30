@@ -111,6 +111,51 @@ public enum HostOwnScreen {
     /// Whether host [index] (from 1) streams the Mac's own main screen.
     public static func uses(index: Int, on: Bool) -> Bool { on && index == 1 }
 
+    /// 0.5.15 (pocket-xr/pocket-xr#214 and a Reddit user: the MacBook's own screen showed, its external monitors never
+    /// did): whether host [index] streams one of this Mac's own screens, not a new one. The Mac's setting makes host 1
+    /// do so ([uses]); the phone asks for it per PC screen (Pocket XR 1.6.51, Screen "Its own", virtualDisplay=0). A
+    /// launch without the flag ([asked] nil: plain Moonlight) gets a new screen, as before.
+    public static func wanted(index: Int, setting: Bool, asked: String?) -> Bool {
+        uses(index: index, on: setting) || asked == "0"
+    }
+
+    /// One of this Mac's own screens: not the glasses, not one Pocket XR made, not a mirror copy.
+    public struct Physical: Equatable {
+        public let id: UInt32
+        public let builtIn: Bool
+        public let main: Bool
+        public let x: Double
+        public let y: Double
+        public init(id: UInt32, builtIn: Bool, main: Bool, x: Double, y: Double) {
+            self.id = id; self.builtIn = builtIn; self.main = main; self.x = x; self.y = y
+        }
+    }
+
+    /// The Mac's own screens in the order hosts take them: the built-in screen first (a MacBook's), then the main one,
+    /// then the rest left to right and top to bottom as System Settings arranges them, so host 2 shows the first
+    /// external monitor, host 3 the next.
+    public static func ordered(_ screens: [Physical]) -> [UInt32] {
+        screens.sorted { a, b in
+            if a.builtIn != b.builtIn { return a.builtIn }
+            if a.main != b.main { return a.main }
+            if a.x != b.x { return a.x < b.x }
+            if a.y != b.y { return a.y < b.y }
+            return a.id < b.id
+        }.map { $0.id }
+    }
+
+    /// The screen host [index] shows among [ordered]: the index-th; nil when the Mac has fewer (no stand-in: the main
+    /// screen again would quietly show screen 1 twice).
+    public static func pick(index: Int, ordered: [UInt32]) -> UInt32? {
+        index >= 1 && index <= ordered.count ? ordered[index - 1] : nil
+    }
+
+    /// What the phone is told when host [index] is asked for one of the Mac's own screens and it has only [count].
+    public static func tooFewText(index: Int, count: Int) -> String {
+        "This Mac has \(count) screen\(count == 1 ? "" : "s") of its own, and this PC screen would show screen \(index). "
+            + "Set its Screen to A new one."
+    }
+
     /// Where a display of [displayW]x[displayH] lands in a stream of [streamW]x[streamH] when it is scaled to fit with
     /// its shape kept and centred (ScreenCaptureKit's way, preservesAspectRatio), as fractions of the stream (x, y,
     /// width, height, each 0...1). The Mac's own screen is 16:10 on a MacBook and the phone's window is often 16:9.
