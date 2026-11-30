@@ -15,7 +15,8 @@ From a Reddit report (an XREAL Aura puck streaming this Mac's screens, 29 Nov 20
   opens in its first 6 s moved to the screen that phone streams, centred and shrunk to fit (LaunchFollower,
   LaunchFollow). Each window is moved once, so it can be moved back. Uses Accessibility, which the phone's mouse and
   keys already need. Windows of apps that were already open are left alone.
-- Not compiled yet: the Air was not reachable. Core checks written for both; nothing tried on a Mac.
+- Compiled on the Intel Air (no errors) and the core checks pass (1603). The settings row renders. Not yet tried with a
+  phone streaming.
 
 ## 0.5.13
 
