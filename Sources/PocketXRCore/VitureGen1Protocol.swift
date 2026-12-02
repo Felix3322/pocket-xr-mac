@@ -28,10 +28,8 @@ import Foundation
 ///
 /// Command 0x15 with one data byte, 1, starts the motion stream (0 stops it). Nothing else is ever sent.
 ///
-/// Motion (FF FC): three angles in degrees from offset 18, each a float stored big endian. As on Android they make a
-/// head pose as yaw = -a0 (about the back axis), roll = [rollSign] * a1 (about the right axis, looking up and down)
-/// and pitch = a2 (about the up axis, turning left and right), applied in that order, in x right, y up, z back:
-/// Pocket XR's head axes ([orientation]).
+/// Motion (FF FC): three angles in degrees from offset 18, each a float stored big endian: roll, pitch and heading,
+/// made into a head pose in x right, y up, z back, Pocket XR's head axes ([orientation]).
 public enum VitureGen1Protocol {
     /// First generation VITURE glasses, as Android lists them: the Pro (0x1019, 0x101D), the Luma (0x1131) and the
     /// Luma Pro (0x1121, 0x1141). The Pro XR and Luma XR show one of these ids (the Luma XR on Android: 0x1131).
@@ -50,10 +48,6 @@ public enum VitureGen1Protocol {
     public static let cmdImu = 0x15
     public static let dataAt = 18
     public static let endMarker: UInt8 = 0x03
-
-    /// The sign the up and down angle (a1) is taken with. -1 as on Android (VITURE_PROTOCOL.md's formula). A user says
-    /// roll is inverted on Android with these glasses; the sign is being worked out there, and this must match it.
-    public static let rollSign: Double = -1
 
     /// The two ways the write-ups build a command.
     public enum Variant: Sendable, CaseIterable {
@@ -126,20 +120,29 @@ public enum VitureGen1Protocol {
     }
 
     /// The head pose for angles [a] (a0, a1, a2 in degrees), in Pocket XR's head axes.
+    ///
+    /// As Android 1.6.59 (pocket-xr/pocket-xr#240; a Reddit user's Pro XR on Android: "when I roll my head image tries
+    /// to pivot to the same side with a higher rate"): the angles are roll (a0, about the glasses' front), pitch (a1,
+    /// about their left) and heading (a2, about up), as mgschwan's viture_v4l2 names them and as VITURE's SDK orders
+    /// its pose (North-West-Up). The pose is built heading first, then pitch, then roll about the head's own front:
+    /// Ry(a2) * Rx(-a1) * Rz(-a0). Built roll first about a fixed axis (VITURE_PROTOCOL.md's formula, Android up to
+    /// 1.6.58), it agreed only while the head faced the heading the glasses call zero; turned away, a roll leaked into a
+    /// nod, and facing the other way it came out inverted at twice the rate. Each angle's sign is unchanged.
     public static func orientation(_ a: SIMD3<Double>) -> Quat {
         let rad = Double.pi / 180
-        let yaw = -a.x * rad // about z
-        let roll = rollSign * a.y * rad // about x
-        let pitch = a.z * rad // about y
-        let cy = cos(yaw / 2), sy = sin(yaw / 2)
-        let cp = cos(pitch / 2), sp = sin(pitch / 2)
-        let cr = cos(roll / 2), sr = sin(roll / 2)
-        return Quat(
-            cr * cp * cy + sr * sp * sy,
-            sr * cp * cy - cr * sp * sy,
-            cr * sp * cy + sr * cp * sy,
-            cr * cp * sy - sr * sp * cy
-        ).normalized
+        let heading = Quat.aboutY(a.z * rad)
+        let pitch = Quat.aboutX(-a.y * rad)
+        let roll = aboutZ(-a.x * rad)
+        return (heading * pitch * roll).normalized
+    }
+
+    /// A turn of [angle] radians about the back axis (z).
+    static func aboutZ(_ angle: Double) -> Quat { Quat(cos(angle / 2), 0, 0, sin(angle / 2)) }
+
+    /// The angle, radians, between two poses.
+    static func angleBetween(_ a: Quat, _ b: Quat) -> Double {
+        let d = abs(a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z)
+        return 2 * acos(min(1, d))
     }
 
     /// Builds a motion packet, for the checks and a fake source.

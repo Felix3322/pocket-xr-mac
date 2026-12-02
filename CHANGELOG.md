@@ -14,8 +14,10 @@ MacBook Air M1: no head tracking on the Mac, while the same glasses track on And
   comes within 3 s the other way is sent, each twice. The glasses send three angles; VitureGen1Framer turns them back
   into the gyro and accelerometer readings the fusion takes, so recentre works as for other glasses. The Beast keeps
   its reader. Still behind Settings, **Head tracking for XREAL Air and VITURE (USB HID)**.
-- The up and down angle's sign is Android's (rollSign -1). A user reports roll inverted on Android with these
-  glasses; the Mac must take the same sign as Android once that is settled.
+- The three angles are roll, pitch and heading, built heading first, then pitch, then roll about the head's own front,
+  as Android 1.6.59 (pocket-xr/pocket-xr#240) does after a user saw roll inverted there: built roll first, a roll
+  leaked into a nod once the head turned away from the glasses' zero heading, and facing backwards it came out
+  inverted at twice the rate.
 - Untested on a Mac: the project has no first generation VITURE glasses. Android's reader tracks on a tester's Luma XR.
 
 ## 0.5.15

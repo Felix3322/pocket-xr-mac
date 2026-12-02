@@ -68,15 +68,15 @@ func vitureGen1Checks() {
         check(false, "a level pose gives a sample")
     }
 
-    // a1 is the up and down angle (a turn about x): gravity's reaction leaves y by 30 degrees, toward z, and keeps
-    // its size. Which way along z depends on the roll sign, for a tester's glasses to show.
+    // a1 is the up and down angle (pitch, a turn about x by -a1): gravity's reaction leaves y by 30 degrees, toward
+    // the head's back, and keeps its size.
     var down = VitureGen1Framer()
     if let s = down.sample(VitureGen1Protocol.encodeImu(0, 30, 0), hostNs: 0) {
         let size: Double = (s.accel.x * s.accel.x + s.accel.y * s.accel.y + s.accel.z * s.accel.z).squareRoot()
         check(near(size, AirImuProtocol.g, 1e-3), "gravity keeps its size")
         check(near(s.accel.y, AirImuProtocol.g * cos(Double.pi / 6), 1e-3), "and leaves y by 30 degrees")
         check(near(s.accel.x, 0, 1e-4), "with none of it to the side")
-        check(near(s.accel.z, -VitureGen1Protocol.rollSign * AirImuProtocol.g * 0.5, 1e-3), "toward z as the roll sign says: \(s.accel)")
+        check(near(s.accel.z, AirImuProtocol.g * 0.5, 1e-3), "toward +z: \(s.accel)")
     } else {
         check(false, "a tilted pose gives a sample")
     }
@@ -92,6 +92,32 @@ func vitureGen1Checks() {
         check(abs(g.x) < 1e-3 && abs(g.z) < 1e-3, "and about nothing else")
     } else {
         check(false, "the turn gives samples")
+    }
+
+    // Android 1.6.59 (pocket-xr/pocket-xr#240): a roll of a0 is the same turn about the head's own front at every
+    // heading; built roll first, it was about a fixed axis, inverted facing backwards
+    for heading: Double in [0, 90, 180, -135] {
+        let level: Quat = VitureGen1Protocol.orientation(SIMD3<Double>(0, 0, heading))
+        let rolled: Quat = VitureGen1Protocol.orientation(SIMD3<Double>(10, 0, heading))
+        let inHead: Quat = level.conjugate * rolled
+        let want: Quat = VitureGen1Protocol.aboutZ(-10 * Double.pi / 180)
+        let off: Double = VitureGen1Protocol.angleBetween(inHead, want)
+        check(off < 1e-3, "heading \(heading): a roll is about the head's front (\(off) rad off)")
+    }
+    // The reported case through the framer: facing away from the zero heading, a roll still reads as a turn about the
+    // head's z with the same sign, not a nod and not inverted
+    for heading: Float in [0, 180] {
+        var f = VitureGen1Framer(nominalHz: 100)
+        var g: SIMD3<Double>?
+        for i in 0...5 {
+            if let s = f.sample(VitureGen1Protocol.encodeImu(Float(i), 0, heading), hostNs: UInt64(i) * 10_000_000) { g = s.gyro }
+        }
+        if let g {
+            check(near(g.z, -100 * Double.pi / 180, 0.02), "heading \(heading): rolling reads as a turn about z: \(g)")
+            check(abs(g.x) < 1e-3 && abs(g.y) < 1e-3, "heading \(heading): and about nothing else: \(g)")
+        } else {
+            check(false, "heading \(heading): the roll gives samples")
+        }
     }
 
     // Through the fusion: a 30 degree turn to the left in 1 s turns the view left about 30 degrees
