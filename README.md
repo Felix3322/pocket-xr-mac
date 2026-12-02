@@ -46,7 +46,11 @@ keeps it awake until the stream ends. Not tried: a desktop Mac, Ethernet, or a c
 a sleeping Mac's Tailscale is asleep too, so the phone cannot wake it from elsewhere. Turn on **Stay awake on the power
 adapter** (Settings, Help, Pocket XR, or the menu under **Show this Mac on your phone**). While the Mac is plugged in, it
 then does not sleep when left idle; its screen still can, and on battery it sleeps as usual. It uses some power. Closing
-a MacBook's lid still sleeps it unless a display is connected. Not yet tried with a phone over Tailscale.
+a MacBook's lid still sleeps it unless a display is connected. A tester reached a Mac Studio over Tailscale from the
+XREAL Aura's puck on a phone's hotspot (December 2026), with laggy picture. Tailscale sends traffic through its relay
+servers (DERP) when it can't link the two ends directly; on the Mac, `tailscale ping <the other device's name>` says
+`via DERP` when relayed. Turning on UPnP or NAT-PMP on the home router, or forwarding UDP 41641 to the Mac, usually gives
+a direct link ([Tailscale's guide](https://tailscale.com/kb/1082/firewall-ports)). Not yet tried by us.
 
 ## How it works
 
