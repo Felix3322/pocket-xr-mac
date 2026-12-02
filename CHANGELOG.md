@@ -2,6 +2,22 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.16
+
+Details: [docs/release-notes-0.5.16.md](docs/release-notes-0.5.16.md). From a Reddit report (a VITURE Pro XR on a
+MacBook Air M1: no head tracking on the Mac, while the same glasses track on Android).
+
+- **First generation VITURE head tracking.** The Pro XR, Pro, Luma, Luma Pro and Luma XR (USB 35CA:1019, 101D, 1131,
+  1121, 1141) don't answer the protocol the Beast does, which was all the Mac sent. They now get their own reader, a
+  port of Pocket XR for Android's (1.6.7, VitureGen1Protocol): the motion start (command 0x15) goes to HID interface 1
+  and the motion is read from interface 0. The two public write-ups build the start differently, so when no motion
+  comes within 3 s the other way is sent, each twice. The glasses send three angles; VitureGen1Framer turns them back
+  into the gyro and accelerometer readings the fusion takes, so recentre works as for other glasses. The Beast keeps
+  its reader. Still behind Settings, **Head tracking for XREAL Air and VITURE (USB HID)**.
+- The up and down angle's sign is Android's (rollSign -1). A user reports roll inverted on Android with these
+  glasses; the Mac must take the same sign as Android once that is settled.
+- Untested on a Mac: the project has no first generation VITURE glasses. Android's reader tracks on a tester's Luma XR.
+
 ## 0.5.15
 
 Details: [docs/release-notes-0.5.15.md](docs/release-notes-0.5.15.md). From pocket-xr/pocket-xr#214 and a Reddit user
