@@ -72,6 +72,10 @@ public struct Glasses: Equatable, Sendable {
 
     public var isBeast: Bool { family == .viture && Self.isBeastProduct(product) }
 
+    /// First generation VITURE glasses (the Pro XR, Pro, Luma, Luma Pro, Luma XR), which speak VitureGen1Protocol, not
+    /// the Beast's VitureImuProtocol. Their samples come out in head axes, so `.aura` below is right for them too.
+    public var isVitureGen1: Bool { family == .viture && VitureGen1Protocol.isGen1(product) }
+
     /// The One family and the VITURE Beast send x right, y down, z front; the Aura x right, y up, z back.
     public var axes: HeadFusion.Axes { family == .one || isBeast ? .one : .aura }
 

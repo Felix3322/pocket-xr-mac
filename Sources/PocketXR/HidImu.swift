@@ -42,11 +42,14 @@ private struct HidCandidate {
 /// its own, so it is read from the device's parent in the IORegistry (the IOUSBHostInterface's "bInterfaceNumber").
 /// If macOS exposes that number for none of the glasses' HID devices, the fallback is the devices with a 64 byte
 /// input report, vendor defined usage page first, tried one at a time. VITURE: the Beast's interface 5 first, then
-/// each other HID device of the glasses in turn, as the Deck does. Every candidate seen is logged, so a tester's log
-/// shows what the Mac listed.
+/// each other HID device of the glasses in turn, as the Deck does. First generation VITURE glasses (the Pro XR, Pro,
+/// Luma, Luma Pro, Luma XR; Glasses.isVitureGen1) speak another protocol on two HID devices at once: commands to
+/// interface 1, motion from interface 0 (VitureGen1Protocol, after Android's VitureGen1Link). Every candidate seen is
+/// logged, so a tester's log shows what the Mac listed.
 ///
-/// What is written to the glasses: only the Air's stream command (0x19, start or stop) and VITURE's raw stream
-/// command (0x0301, start or stop), exactly as AirImuProtocol and VitureImuProtocol build them. Nothing else.
+/// What is written to the glasses: only the Air's stream command (0x19, start or stop), VITURE's raw stream command
+/// (0x0301, start or stop) and the first generation's motion command (0x15, start or stop), exactly as
+/// AirImuProtocol, VitureImuProtocol and VitureGen1Protocol build them. Nothing else.
 ///
 /// macOS may want Input Monitoring permission (System Settings, Privacy & Security) before it lets an app open some
 /// HID devices; a refused open is logged in words.
@@ -70,6 +73,10 @@ final class HidImuReader: @unchecked Sendable {
     private var lastSampleAt = Date.distantPast
     private var airClock = AirTimestamp()
     private var vitureClock = VitureClock()
+    /// First generation VITURE: the open session's framer, whether reports go to it, and its command interface.
+    private var gen1Framer = VitureGen1Framer()
+    private var gen1Reading = false
+    private var gen1McuInterface: Int?
     private var loggedCandidates = ""
 
     /// Samples read since start().
@@ -169,6 +176,11 @@ final class HidImuReader: @unchecked Sendable {
             if glasses.family == .air, found.contains(where: { $0.interface != nil }) {
                 let streamed = tryAir(found)
                 wait(streamed ? 1.0 : (AirImuProtocol.isXbx(glasses.product) ? 10.0 : 3.0))
+                continue
+            }
+            if glasses.isVitureGen1 {
+                let streamed = tryGen1(found)
+                wait(streamed ? 1.0 : 3.0)
                 continue
             }
             let order: [HidCandidate] = ordered(found)
@@ -551,6 +563,143 @@ final class HidImuReader: @unchecked Sendable {
         return sessionSamples > 0
     }
 
+    // MARK: first generation VITURE: two HID devices at once
+
+    /// How long a start waits for motion before the other way of building it is sent (Android's RESEND_MS).
+    private static let gen1ResendSeconds = 3.0
+    /// Starts sent before a session gives up and the outer loop tries again: each way twice.
+    private static let gen1Starts = 4
+
+    /// The glasses' motion (interface 0) and command (interface 1) devices, as Android's VitureGen1Link picks them:
+    /// by number, else the first and second HID devices listed. True if motion came (until it ended).
+    private func tryGen1(_ found: [HidCandidate]) -> Bool {
+        let mine: [HidCandidate] = found.filter { $0.product == glasses.product }
+        guard let imu = mine.first(where: { $0.interface == VitureGen1Protocol.imuInterface }) ?? mine.first,
+              let mcu = mine.first(where: { $0.interface == VitureGen1Protocol.mcuInterface && $0.device !== imu.device })
+                ?? mine.first(where: { $0.device !== imu.device }) else {
+            setStatus("first generation VITURE glasses need two HID devices (motion on interface 0, commands on interface 1); macOS lists \(mine.count)")
+            return false
+        }
+        return gen1Session(imu: imu, mcu: mcu)
+    }
+
+    /// Opens both devices, sends the start to [mcu] and reads motion from [imu], switching the start's build every
+    /// [gen1ResendSeconds] while nothing comes. True if samples came.
+    private func gen1Session(imu: HidCandidate, mcu: HidCandidate) -> Bool {
+        let none = IOOptionBits(kIOHIDOptionsTypeNone)
+        for c in [imu, mcu] {
+            let opened: IOReturn = IOHIDDeviceOpen(c.device, none)
+            if opened == kIOReturnSuccess { continue }
+            plog("hid imu: could not open \(c.line): \(Self.words(opened))")
+            if c.device === mcu.device { IOHIDDeviceClose(imu.device, none) }
+            if opened == hidReturnNotPermitted || opened == hidReturnNotPrivileged {
+                _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
+                setStatus("Input Monitoring not allowed: macOS would not open \(c.interface.map { "interface \($0)" } ?? "the device"). Allow Pocket XR in System Settings, Privacy & Security, Input Monitoring, then open it again")
+            } else {
+                setStatus("could not open \(c.interface.map { "interface \($0)" } ?? "the device"): \(Self.words(opened))")
+            }
+            return false
+        }
+        let imuSize: Int = max(VitureGen1Protocol.packetBytes, imu.maxInput)
+        let mcuSize: Int = max(VitureGen1Protocol.packetBytes, mcu.maxInput)
+        let imuBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: imuSize)
+        imuBuffer.initialize(repeating: 0, count: imuSize)
+        let mcuBuffer = UnsafeMutablePointer<UInt8>.allocate(capacity: mcuSize)
+        mcuBuffer.initialize(repeating: 0, count: mcuSize)
+        currentInterface = imu.interface
+        gen1McuInterface = mcu.interface
+        loggedPerInterface = [:]
+        removed = false
+        draining = false
+        sessionSamples = 0
+        sessionOther = 0
+        gen1Framer = VitureGen1Framer()
+        gen1Reading = true
+        let context: UnsafeMutableRawPointer = Unmanaged.passUnretained(self).toOpaque()
+        IOHIDDeviceRegisterInputReportCallback(imu.device, imuBuffer, CFIndex(imuSize), { context, _, _, _, _, report, length in
+            guard let context = context, length > 0 else { return }
+            let reader: HidImuReader = Unmanaged<HidImuReader>.fromOpaque(context).takeUnretainedValue()
+            reader.received(Array(UnsafeBufferPointer<UInt8>(start: UnsafePointer<UInt8>(report), count: Int(length))))
+        }, context)
+        // The MCU's answers are read so they do not pile up; they are only logged.
+        IOHIDDeviceRegisterInputReportCallback(mcu.device, mcuBuffer, CFIndex(mcuSize), { context, _, _, _, _, report, length in
+            guard let context = context, length > 0 else { return }
+            let reader: HidImuReader = Unmanaged<HidImuReader>.fromOpaque(context).takeUnretainedValue()
+            let bytes: [UInt8] = Array(UnsafeBufferPointer<UInt8>(start: UnsafePointer<UInt8>(report), count: Int(length)))
+            reader.noteBytes(reader.gen1McuInterface, bytes, "answered")
+        }, context)
+        IOHIDDeviceRegisterRemovalCallback(imu.device, { context, _, _ in
+            guard let context = context else { return }
+            Unmanaged<HidImuReader>.fromOpaque(context).takeUnretainedValue().removed = true
+        }, context)
+        for d in [imu.device, mcu.device] { IOHIDDeviceScheduleWithRunLoop(d, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue) }
+        var counter = 0
+        var variant: VitureGen1Protocol.Variant = .webxr
+        defer {
+            if !removed { _ = send(mcu.device, VitureGen1Protocol.imuOff(counter: counter, variant: variant), what: "stop") }
+            spin(0.2)
+            gen1Reading = false
+            IOHIDDeviceRegisterInputReportCallback(imu.device, imuBuffer, CFIndex(imuSize), nil, nil)
+            IOHIDDeviceRegisterInputReportCallback(mcu.device, mcuBuffer, CFIndex(mcuSize), nil, nil)
+            IOHIDDeviceRegisterRemovalCallback(imu.device, nil, nil)
+            for d in [imu.device, mcu.device] {
+                IOHIDDeviceUnscheduleFromRunLoop(d, CFRunLoopGetCurrent(), CFRunLoopMode.defaultMode.rawValue)
+                IOHIDDeviceClose(d, none)
+            }
+            imuBuffer.deinitialize(count: imuSize)
+            imuBuffer.deallocate()
+            mcuBuffer.deinitialize(count: mcuSize)
+            mcuBuffer.deallocate()
+            setConnected(nil)
+        }
+        let at: String = "interface \(mcu.interface.map(String.init) ?? "?")"
+        let readFrom: String = imu.interface.map { "interface \($0)" } ?? "the other HID device"
+        var starts = 0
+        var startedAt = Date()
+        func start() -> Bool {
+            let ok: Bool = send(mcu.device, VitureGen1Protocol.imuOn(counter: counter, variant: variant), what: "start")
+            counter += 1
+            starts += 1
+            startedAt = Date()
+            plog("hid imu: first generation VITURE start (command 0x15, \(variant.label)) to \(at): \(ok ? "written" : "not written: \(lastSendError)")")
+            return ok
+        }
+        spin(0.3) // what the glasses hold is read first
+        if !start() {
+            setStatus("the start command was not accepted by \(at): \(lastSendError)")
+            return false
+        }
+        setStatus("first generation VITURE: motion asked for on \(at), reading \(readFrom); waiting for reports")
+        var announced = false
+        while !isStopped && !removed {
+            spin(0.25)
+            publish()
+            if sessionSamples > 0 {
+                if !announced {
+                    announced = true
+                    setConnected("USB HID (\(glasses.name), first generation VITURE)")
+                    setStatus("reports arriving from \(readFrom) (start built as \(variant.label))")
+                    plog("hid imu: first generation VITURE samples arriving from \(imu.line), start built as \(variant.label)")
+                }
+                if Date().timeIntervalSince(lastSampleAt) >= 2.0 {
+                    plog("hid imu: no samples for 2 s (\(sessionSamples) read, \(clockLine())); starting over")
+                    return true
+                }
+                continue
+            }
+            if Date().timeIntervalSince(startedAt) < Self.gen1ResendSeconds { continue }
+            if starts >= Self.gen1Starts {
+                plog("hid imu: no first generation VITURE motion from \(imu.line) after \(starts) starts (\(sessionOther) other reports)")
+                setStatus("first generation VITURE: the start sent \(starts) times, both ways, to \(at), but no motion reports came on \(readFrom) (\(sessionOther) other reports); Input Monitoring \(Self.inputMonitoring())")
+                return false
+            }
+            variant = variant.other
+            if !start() { return false }
+        }
+        if removed { plog("hid imu: the glasses were unplugged") }
+        return sessionSamples > 0
+    }
+
     private func startCommand() -> [UInt8] {
         glasses.family == .air ? AirImuProtocol.streamCommand(on: true) : VitureImuProtocol.padded(VitureImuProtocol.startRaw())
     }
@@ -596,7 +745,13 @@ final class HidImuReader: @unchecked Sendable {
     private func received(_ bytes: [UInt8]) {
         noteBytes(currentInterface, bytes, draining ? "drained" : "read")
         if draining { return }
-        if glasses.family == .air {
+        if gen1Reading {
+            guard let s = gen1Framer.sample(bytes, hostNs: DispatchTime.now().uptimeNanoseconds) else {
+                sessionOther += 1
+                return
+            }
+            deliver(s)
+        } else if glasses.family == .air {
             guard var s = AirImuProtocol.parse(bytes) else {
                 sessionOther += 1
                 return
@@ -621,7 +776,7 @@ final class HidImuReader: @unchecked Sendable {
     }
 
     private func clockLine() -> String {
-        glasses.family == .air ? airClock.line : vitureClock.line
+        glasses.family == .air ? airClock.line : glasses.isVitureGen1 ? gen1Framer.clockLine : vitureClock.line
     }
 
     private static func words(_ r: IOReturn) -> String {
