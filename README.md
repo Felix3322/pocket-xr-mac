@@ -15,7 +15,7 @@ same rules, no account and no paid tier.
 
 ## Download
 
-1. Download `PocketXR-Mac-0.5.16.zip` from [Releases](https://github.com/pocket-xr/pocket-xr-mac/releases/latest) and
+1. Download `PocketXR-Mac-0.5.17.zip` from [Releases](https://github.com/pocket-xr/pocket-xr-mac/releases/latest) and
    open it. Move **Pocket XR** to Applications.
 2. Plug your glasses in and open Pocket XR. It lives in the menu bar, under a pair of glasses.
 3. macOS asks to allow **Screen Recording**: allow it in System Settings, Privacy & Security, Screen Recording, then
@@ -111,6 +111,12 @@ Pocket XR lives in the menu bar, under the glasses icon. A two minute tour opens
 - **Text too small?** **Text size** (Settings, Space, Screens: 125% or 150%) draws everything larger on every screen,
   sharp, without making the screens wider. **Nearer** and **Further** only change how far away the screens look: each
   keeps its width as seen, so they do not make text larger.
+- **Lost the pointer?** A ring in the glasses shows where it lands each time it moves onto a floating screen (0.5.17).
+  Control-Option-P brings it to the screen you look at, and a click on a screen in the control panel's map sends it
+  there.
+- **This Mac's screen in the glasses** (Settings, Space, Screens; off by default): one more screen, left of the
+  others, showing the Mac's own screen as it is, so it can be read in the glasses without moving apps over (0.5.17,
+  not yet tried with glasses).
 - **Settings…**: a live picture of your Space, presets, eye distance, brightness, the glow around the screen you look
   at and its colour, edge fade, head scroll, pointer follows head, the tracking readings, a Glasses report, settings
   saved to and restored from a file, open at login.

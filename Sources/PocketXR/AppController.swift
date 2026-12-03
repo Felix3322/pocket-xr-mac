@@ -35,6 +35,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var window: GlassesWindow?
     private var displays: VirtualDisplays?
     private var captures = [DisplayCapture]()
+    /// "This Mac's screen in the glasses": the capture of the Mac's own screen, shown as the screen after the floating
+    /// ones (OwnScreenPanel), and which display it is.
+    private var ownCapture: DisplayCapture?
+    private var ownCaptureID: CGDirectDisplayID?
+    /// The pointer's ring (PointerLocator): since when, and on which floating screen.
+    private var locatorSince: Double?
+    private var locatorScreen: Int?
     /// Quick pointer: the pointer drawn here at each frame, made on first use.
     private lazy var quickPointer = QuickPointer(device: device)
     private var glasses: Glasses?
@@ -250,6 +257,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         w.orderFrontRegardless()
         window = w
         captures.forEach { $0.leaveOut(windowNumber: w.windowNumber) }
+        ownCapture?.leaveOut(windowNumber: w.windowNumber)
         recompute()
         updateStatus()
     }
@@ -362,7 +370,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let f = HeadFusion(axes: g.axes)
         fusion = f
         headPose = HeadPose(fusion: f)
-        if let a = placements.first?.yawDeg, let b = placements.last?.yawDeg { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
+        if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
         headPose?.setFollowStops(placements.map(\.yawDeg))
         let tapFeed: TapReader = taps
         tapFeed.restart()
@@ -410,6 +418,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 self.pcScreens.closeAll()
                 self.captures.forEach { $0.stop() }
                 self.captures = []
+                self.stopOwnCapture(why: "the glasses are gone")
                 self.displays = nil
                 self.displaysWereRemoved = true
                 self.state.virtualScreens = 0
@@ -433,8 +442,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             let hz = StereoMode.screensHz(offered: offered)
             let d = VirtualDisplays(count: madeScreens, width: store.s.screenSize.width, height: store.s.screenSize.height, hiDPI: madeSharper, hz: hz)
             displays = d
+            updateOwnCapture()
             recompute()
-            d.arrange(glasses: glassesID, panels: placements)
+            d.arrange(glasses: glassesID, panels: floatingPlacements)
             displays = d
             state.virtualScreens = d.screens.count
             state.needsRestart = false
@@ -451,8 +461,61 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 }
             }
         } else {
-            displays?.arrange(glasses: glassesID, panels: placements)
+            displays?.arrange(glasses: glassesID, panels: floatingPlacements)
         }
+    }
+
+    /// The floating screens' placements: without the Mac's own screen, which comes after them when it is shown.
+    private var floatingPlacements: [PanelPlacement] {
+        Array(placements.prefix(displays?.screens.count ?? placements.count))
+    }
+
+    /// The Mac's own screen, for "This Mac's screen in the glasses": the built-in one, else the first real monitor.
+    private var ownScreenID: CGDirectDisplayID? { NSScreen.own?.displayID }
+
+    /// Starts or stops the capture of the Mac's own screen to match the setting (and a change of which screen that is).
+    private func updateOwnCapture() {
+        guard store.s.ownScreenInGlasses, displays != nil, !quitting else {
+            stopOwnCapture(why: store.s.ownScreenInGlasses ? "no floating screens" : "turned off")
+            return
+        }
+        guard let id = ownScreenID else {
+            stopOwnCapture(why: "no screen of the Mac's own found")
+            return
+        }
+        if ownCapture != nil, ownCaptureID == id { return }
+        stopOwnCapture(why: "the Mac's screen changed")
+        // Its picture at the screen's own pixels (2x on a Retina screen), so it is as sharp as the screen.
+        let mode = CGDisplayCopyDisplayMode(id)
+        let bounds = CGDisplayBounds(id)
+        let wide = mode?.pixelWidth ?? Int(bounds.width), high = mode?.pixelHeight ?? Int(bounds.height)
+        let rate = mode?.refreshRate ?? 0
+        let hz = rate > 0 ? Int(min(max(rate, 30), 120).rounded()) : 60
+        let c = DisplayCapture(displayID: id, device: device)
+        if let w = window { c.leaveOut(windowNumber: w.windowNumber) }
+        ownCapture = c
+        ownCaptureID = id
+        plog("this Mac's screen in the glasses: on, display \(id) \(Int(bounds.width))x\(Int(bounds.height)) points, captured at \(wide)x\(high)")
+        Task {
+            do { try await c.start(width: wide, height: high, hz: hz) } catch {
+                plog("this Mac's screen in the glasses: capture did not start: \(error)")
+            }
+        }
+    }
+
+    private func stopOwnCapture(why: String) {
+        guard let c = ownCapture else { return }
+        c.stop()
+        ownCapture = nil
+        ownCaptureID = nil
+        plog("this Mac's screen in the glasses: off (\(why))")
+    }
+
+    /// The Mac's own screen's shape, when it is shown in the glasses.
+    private var ownAspect: Double? {
+        guard ownCapture != nil, let id = ownCaptureID else { return nil }
+        let b = CGDisplayBounds(id)
+        return b.height > 0 ? Double(b.width / b.height) : nil
     }
 
     // MARK: settings
@@ -487,6 +550,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         if old.stayAwakeOnAdapter != new.stayAwakeOnAdapter { StayAwake.set(new.stayAwakeOnAdapter) }
         if old.phoneScreens != new.phoneScreens { host.setScreens(new.phoneScreens) }
         if old.phoneOwnScreen != new.phoneOwnScreen { host.setOwnScreen(new.phoneOwnScreen) }
+        if old.ownScreenInGlasses != new.ownScreenInGlasses {
+            updateOwnCapture()
+            recompute()
+        }
         if old.tapSensitivity != new.tapSensitivity {
             taps.setSensitivity(new.tapSensitivity)
             plog("tap sensitivity: \(Int(new.tapSensitivity.rounded()))%")
@@ -507,8 +574,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func recompute() {
         let s = store.s
         trackingOptions = TrackingOptions(s)
-        let aspects: [Double] = displays?.screens.map { Double($0.width) / Double($0.height) }
+        let floating: [Double] = displays?.screens.map { Double($0.width) / Double($0.height) }
             ?? Array(repeating: 16.0 / 9, count: s.screens)
+        // This Mac's screen in the glasses: laid out first (on the left, where macOS has it), kept last.
+        let own = ownAspect
+        let aspects = OwnScreenPanel.aspects(floating: floating, own: own)
         var fov = GlassesOptics.fovYDeg(glasses: glasses)
         if state.steady {
             // The glasses hold one flat picture themselves, the whole display as one wide canvas (seen on the Aura,
@@ -521,9 +591,12 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             let gap = s.steadyGapDeg
             // Bigger and smaller in Steady mode: the row drawn larger or smaller on the glasses' picture.
             let each = max(2, (hfov * 0.96 - gap * (n - 1)) / n * s.steadyZoom)
-            placements = SpaceLayout.row(aspects: aspects, widthDeg: each, distance: SpaceLayout.defaultDistance, gapDeg: gap)
+            placements = OwnScreenPanel.ownLast(
+                SpaceLayout.row(aspects: aspects, widthDeg: each, distance: SpaceLayout.defaultDistance, gapDeg: gap), hasOwn: own != nil)
         } else {
-            placements = SpaceLayout.arrange(layout: s.layout, aspects: aspects, widthDeg: s.widthDeg, distance: s.distance, curve: s.curve)
+            placements = OwnScreenPanel.ownLast(
+                SpaceLayout.arrange(layout: s.layout, aspects: aspects, widthDeg: s.widthDeg, distance: s.distance, curve: s.curve),
+                hasOwn: own != nil)
             // Moved by hand: the whole Space turned about the head.
             for i in placements.indices {
                 placements[i].yawDeg += s.offsetYawDeg + (i < s.screenYawDeg.count ? s.screenYawDeg[i] : 0)
@@ -541,13 +614,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let work = DispatchWorkItem { [weak self] in
             MainActor.assumeIsolated {
                 guard let self, !self.quitting else { return }
-                self.displays?.arrange(glasses: NSScreen.glasses?.displayID, panels: self.placements)
+                self.displays?.arrange(glasses: NSScreen.glasses?.displayID, panels: self.floatingPlacements)
             }
         }
         arrangeSoon = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6, execute: work)
         // Head scroll slides the row no further than its first and last screens.
-        if let a = placements.first?.yawDeg, let b = placements.last?.yawDeg { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
+        if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
         headPose?.setFollowStops(placements.map(\.yawDeg))
         var o = RenderOptions()
         o.fovYDeg = fov
@@ -596,6 +669,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         for (i, p) in shown.enumerated() where i < captures.count {
             panels.append((p, captures[i].texture))
         }
+        // This Mac's screen in the glasses: the panel after the floating screens.
+        if let c = ownCapture, shown.count == captures.count + 1, let p = shown.last {
+            panels.append((p, c.texture))
+        }
         let w = drawable.texture.width, h = drawable.texture.height
         let sbs = !renderOptions.mono && GlassesOptics.isSideBySide(width: w, height: h)
         let shape = "\(w)x\(h) \(sbs ? "side by side, one picture for each eye" : "one picture for both eyes")"
@@ -608,6 +685,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             options.pointer = quickPointer.spot(screens: d.screens.map(\.id))
             options.pointerTexture = quickPointer.texture
         }
+        options.locator = locatorRing()
         renderer.draw(drawable: drawable, head: head, panels: panels, options: options)
     }
 
@@ -755,6 +833,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         }
         let on = screens.firstIndex { CGDisplayBounds($0.id).contains(at) }
         if on != pointerScreen {
+            if PointerLocator.shows(from: pointerScreen, to: on), let on { showLocator(on) }
             pointerScreen = on
             renderOptions.focused = on
             // Smooth Follow brings the screen the pointer went onto in front.
@@ -791,6 +870,28 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         CGAssociateMouseAndMouseCursorPosition(1)
     }
 
+    /// The pointer's ring on floating screen [index], from now (PointerLocator).
+    private func showLocator(_ index: Int) {
+        locatorScreen = index
+        locatorSince = ProcessInfo.processInfo.systemUptime
+    }
+
+    /// The pointer's ring for this frame, where the pointer is now, or nil once it has faded.
+    private func locatorRing() -> (panel: Int, u: Float, v: Float, radius: Float, strength: Float)? {
+        guard let since = locatorSince, let index = locatorScreen else { return nil }
+        let t = ProcessInfo.processInfo.systemUptime - since
+        let strength = PointerLocator.strength(sinceS: t)
+        guard strength > 0, let screens = displays?.screens, index < screens.count, let at = CGEvent(source: nil)?.location else {
+            locatorSince = nil
+            locatorScreen = nil
+            return nil
+        }
+        let b = CGDisplayBounds(screens[index].id)
+        guard b.width > 0, b.height > 0 else { return nil }
+        let u = Float((at.x - b.minX) / b.width), v = Float((at.y - b.minY) / b.height)
+        return (index, u, v, Float(PointerLocator.radius(sinceS: t)), Float(strength))
+    }
+
     /// The pointer goes to the screen the head points at, where it points.
     private func pointerToLookedScreen() {
         guard let pose = headPose, !state.steady else { return }
@@ -798,6 +899,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let head = Quat.aboutY(yp.yaw * .pi / 180) * Quat.aboutX(yp.pitch * .pi / 180)
         guard let hit = LookTarget.hit(head: head, panels: placements) else { return }
         warpPointer(toScreen: hit.index, u: hit.u, v: hit.v)
+        if hit.index < (displays?.screens.count ?? 0) { showLocator(hit.index) }
     }
 
     // MARK: actions
@@ -1004,6 +1106,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     func movePointer(toScreen index: Int?) {
         if let index {
             warpPointer(toScreen: index, u: 0.5, v: 0.5)
+            showLocator(index)
         } else if let own = NSScreen.own?.displayID {
             let b = CGDisplayBounds(own)
             CGWarpMouseCursorPosition(CGPoint(x: b.midX, y: b.midY))
@@ -1134,6 +1237,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         state.statusLine = "Putting the glasses back…"
         updateMenu()
         captures.forEach { $0.stop() }
+        ownCapture?.stop()
         window?.shut()
         stopTracking()
         var done = false

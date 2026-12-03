@@ -23,6 +23,9 @@ struct RenderOptions {
     /// Quick pointer: the panel the pointer is on and where on it (u, v, width, height), and its picture.
     var pointer: (panel: Int, rect: SIMD4<Float>)?
     var pointerTexture: MTLTexture?
+    /// The pointer's ring (PointerLocator): the panel, where on it (u, v), its radius in the panel's 1080-high pixels
+    /// and its strength, 0 to 1.
+    var locator: (panel: Int, u: Float, v: Float, radius: Float, strength: Float)?
 }
 
 /// Draws the Space on the glasses: each screen a textured panel (flat or bent round the head), seen from the head's
@@ -61,6 +64,8 @@ final class Renderer {
         var brightness: Float
         var pointer: SIMD4<Float> = .zero // Quick pointer on this panel: u, v, width, height
         var hasPointer: Float = 0
+        var locator: SIMD4<Float> = .zero // the pointer's ring: u, v, radius in the panel's pixels, strength
+        var locatorColor: SIMD4<Float> = .zero
     }
 
     private struct FadeUniforms {
@@ -180,6 +185,10 @@ final class Renderer {
                     u.pointer = spot.rect
                     u.hasPointer = 1
                 }
+                if let ring = options.locator, ring.panel == index, ring.strength > 0 {
+                    u.locator = SIMD4(ring.u, ring.v, ring.radius, ring.strength)
+                    u.locatorColor = SIMD4(Float(g.r), Float(g.g), Float(g.b), 1)
+                }
                 enc.setFragmentTexture(pointerHere ? options.pointerTexture : blank, index: 1)
                 enc.setVertexBuffer(mesh.buffer, offset: 0, index: 0)
                 enc.setVertexBytes(&u, length: MemoryLayout<PanelUniforms>.stride, index: 1)
@@ -210,7 +219,7 @@ final class Renderer {
 
     struct PanelVertexIn { packed_float3 position; packed_float2 uv; };
     struct PanelUniforms { float4x4 mvp; float4 tint; float4 glow; float2 size; float hasTexture; float brightness;
-                           float4 pointer; float hasPointer; };
+                           float4 pointer; float hasPointer; float4 locator; float4 locatorColor; };
     struct PanelOut { float4 position [[position]]; float2 uv; };
 
     // The mesh is already in head-centred space; the picture's top left is uv (0, 0).
@@ -228,6 +237,25 @@ final class Renderer {
         return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
     }
 
+    // The screen's picture for one glasses pixel. Drawn larger than its pixels, one bilinear sample, as before. Drawn
+    // smaller (a 1920 pixel screen across fewer glasses pixels: smaller screens, Steady mode under 100 %, HiDPI), one
+    // sample skipped most of its pixels and text broke up; now n x n samples spread over the glasses pixel's footprint,
+    // n about the screen pixels it spans, 2 to 4 (ScreenSampling.taps). dx and dy are the uv change across one pixel.
+    static float3 screenColour(texture2d<float> tex, sampler s, float2 uv, float2 dx, float2 dy) {
+        float2 texels = float2(tex.get_width(), tex.get_height());
+        float foot = max(length(dx * texels), length(dy * texels));
+        if (!(foot > 1.0)) return tex.sample(s, uv, level(0)).rgb;
+        int n = int(clamp(ceil(foot), 2.0, 4.0));
+        float3 sum = float3(0.0);
+        for (int j = 0; j < n; j++) {
+            for (int i = 0; i < n; i++) {
+                float2 o = ((float(i) + 0.5) / float(n) - 0.5) * dx + ((float(j) + 0.5) / float(n) - 0.5) * dy;
+                sum += tex.sample(s, uv + o, level(0)).rgb;
+            }
+        }
+        return sum / float(n * n);
+    }
+
     fragment float4 panelFragment(PanelOut in [[stage_in]], constant PanelUniforms &u [[buffer(1)]],
                                   texture2d<float> tex [[texture(0)]], texture2d<float> pointerTex [[texture(1)]],
                                   sampler s [[sampler(0)]]) {
@@ -236,7 +264,8 @@ final class Renderer {
         // Smooth over about a pixel and a half of the panel, whatever its size on the display.
         float edge = max(fwidth(d), 0.75);
         float alpha = 1.0 - smoothstep(-edge, edge, d);
-        float3 colour = u.hasTexture < 0.5 ? u.tint.rgb : tex.sample(s, in.uv).rgb * u.brightness;
+        float2 duvx = dfdx(in.uv), duvy = dfdy(in.uv);
+        float3 colour = u.hasTexture < 0.5 ? u.tint.rgb : screenColour(tex, s, in.uv, duvx, duvy) * u.brightness;
         // Quick pointer: its picture (alpha premultiplied) over the screen's.
         if (u.hasPointer > 0.5) {
             float2 pp = (in.uv - u.pointer.xy) / max(u.pointer.zw, float2(1e-6));
@@ -244,6 +273,16 @@ final class Renderer {
                 float4 c = pointerTex.sample(s, pp);
                 colour = colour * (1.0 - c.a) + c.rgb * u.brightness;
             }
+        }
+        // The pointer's ring for a moment after it arrives (PointerLocator): a bright ring with a dark edge either side,
+        // so it shows on light and dark pictures alike.
+        if (u.locator.w > 0.0) {
+            float off = abs(length(p - (u.locator.xy - 0.5) * u.size) - u.locator.z);
+            float px = max(fwidth(off), 0.75);
+            float ring = 1.0 - smoothstep(3.0 - px, 3.0 + px, off);
+            float shade = 1.0 - smoothstep(6.0 - px, 6.0 + px, off);
+            colour = mix(colour, float3(0.0), shade * 0.6 * u.locator.w);
+            colour = mix(colour, mix(u.locatorColor.rgb, float3(1.0), 0.35), ring * u.locator.w);
         }
         // The focused screen: a thin rim of light at the edge, and a soft fall of it inward.
         float inside = max(-d, 0.0);

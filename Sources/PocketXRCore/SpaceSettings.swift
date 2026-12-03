@@ -207,6 +207,10 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public var readability = false
     /// What Readability changed, kept while it is on: put back exactly when it is turned off.
     public var readabilityBefore: ReadabilityBefore?
+    /// The Mac's own screen as one more screen in the glasses, left of the floating screens: a copy of it, as macOS's
+    /// mirroring would show, so it can be read in the glasses without moving apps over. Off by default. Asked for by a
+    /// far-sighted Reddit user with an XREAL Aura on a MacBook Pro (2 Dec 2026). Takes effect at once.
+    public var ownScreenInGlasses = false
 
     // The picture
     /// 3D side by side: each eye its own picture.
@@ -432,6 +436,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         steadyOn = try c.decodeIfPresent(Bool.self, forKey: .steadyOn) ?? d.steadyOn
         readability = try c.decodeIfPresent(Bool.self, forKey: .readability) ?? d.readability
         readabilityBefore = try c.decodeIfPresent(ReadabilityBefore.self, forKey: .readabilityBefore) ?? d.readabilityBefore
+        ownScreenInGlasses = try c.decodeIfPresent(Bool.self, forKey: .ownScreenInGlasses) ?? d.ownScreenInGlasses
         screenYawDeg = try c.decodeIfPresent([Double].self, forKey: .screenYawDeg) ?? d.screenYawDeg
         screenPitchDeg = try c.decodeIfPresent([Double].self, forKey: .screenPitchDeg) ?? d.screenPitchDeg
     }
