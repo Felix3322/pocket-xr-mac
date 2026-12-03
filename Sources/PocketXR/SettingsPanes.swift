@@ -73,6 +73,13 @@ struct SettingsSpacePane: View {
                     + "Not yet tried with glasses.",
                 isOn: Binding(get: { store.s.readability }, set: { on in store.s.setReadability(on) })
             )
+            SettingsDivider()
+            SettingsToggleRow(
+                "This Mac's screen in the glasses",
+                note: "One more screen, to the left of the others, showing your Mac's own screen as it is, so you can read "
+                    + "it in the glasses without moving apps over. Takes effect at once. Not yet tried with glasses.",
+                isOn: $store.s.ownScreenInGlasses
+            )
         }
     }
 

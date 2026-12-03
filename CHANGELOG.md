@@ -2,6 +2,28 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.17
+
+Details: [docs/release-notes-0.5.17.md](docs/release-notes-0.5.17.md). From a Reddit report (an XREAL Aura plugged
+straight into a MacBook Pro M3 Pro: the pointer lost on a small far screen, text "very pixelated" below about 90 % in
+Steady mode, and a far-sighted user who cannot read the laptop's own screen).
+
+- **Sharper text on smaller screens.** Each glasses pixel was read from a screen's picture with one bilinear sample,
+  so a screen drawn smaller than its own pixels (a 1920 pixel screen across fewer glasses pixels: Steady mode under
+  100 %, three screens in a row, smaller or further screens, Sharper text and Text size's HiDPI pictures) skipped most
+  of its pixels and text broke up. The renderer now takes 2 x 2 to 4 x 4 samples spread over each glasses pixel when a
+  screen is drawn smaller than its pixels (ScreenSampling), and one, as before, when it is drawn at its size or larger.
+  On the Aura, about 30 glasses pixels a degree, the usual 1920 pixel screen 40 degrees wide is drawn at about two
+  thirds of its pixels.
+- **A ring shows where the pointer lands.** When the pointer moves onto a floating screen from the Mac's own screen, a
+  ring in the glasses closes in on it for 1.2 s (PointerLocator); also after Control-Option-P and a click on the control
+  panel's map.
+- **This Mac's screen in the glasses** (Settings, Space, Screens; off by default): one more screen, left of the
+  floating screens, showing the Mac's own screen as it is, captured at its own pixels, so it can be read in the glasses
+  without moving apps over. The floating screens keep their numbers (OwnScreenPanel). With Pocket mode on it shows the
+  black that covers the Mac's screen.
+- Compiled on the Intel Air and the core checks pass. None of it has been tried with glasses yet.
+
 ## 0.5.16
 
 Details: [docs/release-notes-0.5.16.md](docs/release-notes-0.5.16.md). From a Reddit report (a VITURE Pro XR on a
