@@ -156,12 +156,16 @@ public struct ReadabilityBefore: Codable, Equatable, Sendable {
     public var widthDeg: Double
     public var screenYawDeg: [Double]
     public var screenPitchDeg: [Double]
+    /// The width Readability set (0.5.18), so it can follow other glasses as long as nobody has changed it since. nil
+    /// in a file from before: then the 34 degrees every earlier version set.
+    public var setWidthDeg: Double?
 
-    public init(screens: Int, widthDeg: Double, screenYawDeg: [Double], screenPitchDeg: [Double]) {
+    public init(screens: Int, widthDeg: Double, screenYawDeg: [Double], screenPitchDeg: [Double], setWidthDeg: Double? = nil) {
         self.screens = screens
         self.widthDeg = widthDeg
         self.screenYawDeg = screenYawDeg
         self.screenPitchDeg = screenPitchDeg
+        self.setWidthDeg = setWidthDeg
     }
 }
 
@@ -201,8 +205,8 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// Steady mode as the user last chose it. While it is on, Steady mode comes back on when the glasses connect and
     /// their settings link has settled (when Pocket XR starts, or after an unplug). Unplugging or quitting keeps it.
     public var steadyOn = false
-    /// Readability: one screen at 1440x810, shown [Self.readabilityWidthDeg] wide, so text is larger and drawn about one
-    /// screen pixel to one glasses pixel. Off by default; turned on and off with [setReadability], which keeps what it
+    /// Readability: one screen at 1440x810, shown as wide as 1440 of the glasses' pixels ([readabilityWidthDeg(fovYDeg:)]),
+    /// so text is larger and drawn one screen pixel to one glasses pixel. Off by default; turned on and off with [setReadability], which keeps what it
     /// changed in [readabilityBefore] and puts it back. The screen's size takes effect when Pocket XR opens again.
     public var readability = false
     /// What Readability changed, kept while it is on: put back exactly when it is turned off.
@@ -296,11 +300,23 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// The virtual displays' size: 1920x1080, or 1440x810 (the same 16:9 shape) with Readability on.
     public static let normalScreenSize = (width: 1920, height: 1080)
     public static let readabilityScreenSize = (width: 1440, height: 810)
-    /// Readability's screen width as seen. Glasses with a 1920 pixel wide picture across about 46 degrees (the XREAL
-    /// Air) show about 42 pixels a degree; 1440 pixels across 34 degrees is 42 a degree, so each screen pixel is about one
-    /// glasses pixel. The usual 1920 pixels across 40 degrees is 48 a degree: text smaller, and squeezed. (The tester's
-    /// own change used 30 degrees, 48 pixels a degree, which on a Mac draws text no larger than the usual screens.)
-    public static let readabilityWidthDeg = 34.0
+    /// The width every Readability before 0.5.18 set, whatever the glasses. It came from taking the XREAL Air's 46
+    /// degrees as its width across, but 46 is the Air's diagonal (about 41 across), so on the Air the 1440 pixels were
+    /// stretched over about 1590 glasses pixels, and on the Aura (about 63 across) squeezed into about 960.
+    public static let oldReadabilityWidthDeg = 34.0
+
+    /// Readability's screen width as seen for glasses whose picture is [fovYDeg] tall (GlassesOptics.fovYDeg): as wide
+    /// as 1440 of their pixels across the middle of their 1920 x 1080 picture, so one screen pixel is one glasses pixel.
+    /// The picture's focal length in pixels is 540 / tan(fovY / 2), so the width is 2 atan(720 / that), which is
+    /// 2 atan(4/3 tan(fovY / 2)). The Air about 31 degrees, the One about 34, the Aura (38 tall) about 49.
+    public static func readabilityWidthDeg(fovYDeg: Double) -> Double {
+        let fov = fovYDeg.isFinite && fovYDeg > 0 && fovYDeg < 170 ? fovYDeg : GlassesOptics.auraFovYDeg
+        let half = fov * .pi / 360
+        // Half of 1440 over half of 1080: 4/3.
+        let share = Double(readabilityScreenSize.width) / Double(normalScreenSize.height)
+        let w = 2 * atan(share * tan(half)) * 180 / .pi
+        return min(max(w, widthRange.lowerBound), widthRange.upperBound)
+    }
 
     /// The text sizes offered, percent.
     public static let textScales = [100, 125, 150]
@@ -329,14 +345,16 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     }
 
     /// Turns Readability on or off. On keeps the screens, size and screen moves as they are, then sets one screen,
-    /// [readabilityWidthDeg] wide, centred (no screen moves). Off puts exactly those back. Doing it twice does nothing
+    /// [readabilityWidthDeg(fovYDeg:)] wide for the glasses plugged in (the Aura's field when none are), centred (no screen moves). Off puts exactly those back. Doing it twice does nothing
     /// more. Changes nothing else: layout, distance, curve, Sharper text and the Space's own place are left alone.
-    public mutating func setReadability(_ on: Bool) {
+    public mutating func setReadability(_ on: Bool, fovYDeg: Double = GlassesOptics.auraFovYDeg) {
         guard on != readability else { return }
         if on {
-            readabilityBefore = ReadabilityBefore(screens: screens, widthDeg: widthDeg, screenYawDeg: screenYawDeg, screenPitchDeg: screenPitchDeg)
+            let width = Self.readabilityWidthDeg(fovYDeg: fovYDeg)
+            readabilityBefore = ReadabilityBefore(screens: screens, widthDeg: widthDeg, screenYawDeg: screenYawDeg,
+                                                  screenPitchDeg: screenPitchDeg, setWidthDeg: width)
             screens = 1
-            widthDeg = Self.readabilityWidthDeg
+            widthDeg = width
             screenYawDeg = []
             screenPitchDeg = []
         } else if let b = readabilityBefore {
@@ -347,6 +365,20 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         }
         readability = on
         if !on { readabilityBefore = nil }
+    }
+
+    /// Readability on and glasses with another field plugged in: its width follows them, as long as the width is still
+    /// the one Readability set (a width changed by hand since is kept). Returns whether it changed anything.
+    @discardableResult
+    public mutating func fitReadability(fovYDeg: Double) -> Bool {
+        guard readability, var before = readabilityBefore else { return false }
+        let set = before.setWidthDeg ?? Self.oldReadabilityWidthDeg
+        let width = Self.readabilityWidthDeg(fovYDeg: fovYDeg)
+        guard abs(widthDeg - set) < 0.01, abs(width - set) >= 0.01 else { return false }
+        widthDeg = width
+        before.setWidthDeg = width
+        readabilityBefore = before
+        return true
     }
 
     /// What the log says Readability changed: the values it set, from and to.

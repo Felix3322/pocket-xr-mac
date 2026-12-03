@@ -60,6 +60,9 @@ final class AppState: ObservableObject {
     /// The glasses' name, nil with none plugged in.
     @Published var glassesName: String?
     @Published var glassesFamily: Glasses.Family?
+    /// The glasses' picture's height in degrees (GlassesOptics.fovYDeg), the Aura's with none plugged in: Readability's
+    /// width comes from it.
+    @Published var glassesFovYDeg = GlassesOptics.auraFovYDeg
     /// The glasses' display as macOS has it, such as "3840 x 1080, 60 Hz"; nil while it is not there.
     @Published var displayText: String?
     /// The glasses' picture is 3D side by side now.

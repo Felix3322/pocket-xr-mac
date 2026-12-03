@@ -2,6 +2,21 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.18
+
+Details: [docs/release-notes-0.5.18.md](docs/release-notes-0.5.18.md).
+
+- **Readability fits your glasses.** Readability made its screen 34 degrees wide on every pair of glasses, meant to be
+  one screen pixel to one glasses pixel on the XREAL Air. That took the Air's 46 degrees as its width across, but 46 is
+  its diagonal (about 41 across). So the 1440 pixels were stretched over about 1590 of the Air's (a little soft) and
+  squeezed into about 960 of the Aura's (smaller, and pixels lost). On the Air the screen is now a little narrower. The width now comes from the glasses' own field
+  (GlassesOptics.fovYDeg): 2 atan(4/3 tan(fovY / 2)), as wide as 1440 of their pixels across the middle of the picture.
+  The Air about 31 degrees, the One 34, the One Pro 39, the Aura 49 (also with no glasses plugged in).
+- Readability turned on before, or with other glasses: when glasses are plugged in, its width follows them, unless the
+  width was changed by hand since. The log says "Readability: width 34 -> 49 degrees for XREAL Aura".
+- The Settings note shows the width for the glasses plugged in.
+- Compiled on the Intel Air and the core checks pass. Not yet tried with glasses.
+
 ## 0.5.17
 
 Details: [docs/release-notes-0.5.17.md](docs/release-notes-0.5.17.md). From a Reddit report (an XREAL Aura plugged

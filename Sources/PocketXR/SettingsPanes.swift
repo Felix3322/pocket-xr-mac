@@ -68,10 +68,11 @@ struct SettingsSpacePane: View {
             SettingsDivider()
             SettingsToggleRow(
                 "Readability",
-                note: "Larger, clearer text: one screen at 1440 x 810, \(SettingsFormat.degrees(SpaceSettings.readabilityWidthDeg)) wide. "
+                note: "Larger, clearer text: one screen at 1440 x 810, "
+                    + "\(SettingsFormat.degrees(SpaceSettings.readabilityWidthDeg(fovYDeg: state.glassesFovYDeg))) wide, one pixel for each of your glasses' pixels. "
                     + "Turning it off puts your screens and size back as they were. Takes effect when Pocket XR opens again. "
                     + "Not yet tried with glasses.",
-                isOn: Binding(get: { store.s.readability }, set: { on in store.s.setReadability(on) })
+                isOn: Binding(get: { store.s.readability }, set: { on in store.s.setReadability(on, fovYDeg: state.glassesFovYDeg) })
             )
             SettingsDivider()
             SettingsToggleRow(

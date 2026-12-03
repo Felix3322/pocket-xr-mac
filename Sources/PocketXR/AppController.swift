@@ -290,6 +290,17 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         glasses = g
         state.glassesName = g?.name
         state.glassesFamily = g?.family
+        let fovY = GlassesOptics.fovYDeg(glasses: g)
+        state.glassesFovYDeg = fovY
+        // Readability on from other glasses (or from before 0.5.18): its width follows these ones.
+        if g != nil {
+            let was = store.s.widthDeg
+            var s = store.s
+            if s.fitReadability(fovYDeg: fovY) {
+                store.s = s
+                plog("Readability: width \(String(format: "%.0f", was)) -> \(String(format: "%.0f", s.widthDeg)) degrees for \(g?.name ?? "these glasses")")
+            }
+        }
         state.steadyAvailable = g?.steadyCapable ?? false
         state.steady = false
         state.linkOpen = false
