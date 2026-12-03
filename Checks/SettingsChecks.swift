@@ -74,13 +74,14 @@ private func readabilityChecks() {
     s.screenPitchDeg = [1, 0, 0]
     let before = s
     s.setReadability(true)
-    check(s.readability && s.screens == 1 && s.widthDeg == 34, "Readability on: one screen, 34 degrees wide")
+    let auraWidth = SpaceSettings.readabilityWidthDeg(fovYDeg: GlassesOptics.auraFovYDeg)
+    check(s.readability && s.screens == 1 && s.widthDeg == auraWidth, "Readability on with no glasses: one screen, as wide as on the Aura")
     check(s.screenSize.width == 1440 && s.screenSize.height == 810, "Readability on: the screen is 1440x810")
     check(abs(Double(s.screenSize.width) / Double(s.screenSize.height) - 16.0 / 9) < 1e-9, "the same 16:9 shape")
     check(s.screenYawDeg.isEmpty && s.screenPitchDeg.isEmpty && !s.screensMoved, "Readability on: the screen is centred")
     check(s.layout == .mainSide && s.distance == 2.2 && s.curve == 0.7 && s.sharperText && s.offsetYawDeg == 12,
           "Readability leaves the layout, distance, curve, Sharper text and the Space's place alone")
-    check(s.readabilityBefore == ReadabilityBefore(screens: 3, widthDeg: 55, screenYawDeg: [0, 4, -3], screenPitchDeg: [1, 0, 0]),
+    check(s.readabilityBefore == ReadabilityBefore(screens: 3, widthDeg: 55, screenYawDeg: [0, 4, -3], screenPitchDeg: [1, 0, 0], setWidthDeg: auraWidth),
           "what it changed is kept")
 
     // Twice on changes nothing more (the kept values are not overwritten by its own).
@@ -123,14 +124,45 @@ private func readabilityChecks() {
     lost.setReadability(false)
     check(!lost.readability && lost.screens == 1 && lost.widthDeg == 34, "off with nothing kept leaves the screens as they are")
 
-    // 1440 across 34 degrees is about 42 pixels a degree, the Air's own; the usual screens are 48.
-    check(abs(1440.0 / SpaceSettings.readabilityWidthDeg - 42.35) < 0.1, "about 42 pixels a degree")
+    // 1440 of the glasses' pixels across the middle of their picture: 2 atan(4/3 tan(fovY / 2)).
+    let air = GlassesOptics.fovYDeg(glasses: Glasses(name: "XREAL Air", family: .air, vendor: 0x3318, product: 0x0424))
+    check(abs(SpaceSettings.readabilityWidthDeg(fovYDeg: air) - 31.0) < 0.1, "the Air: about 31 degrees")
+    check(abs(SpaceSettings.readabilityWidthDeg(fovYDeg: GlassesOptics.fovYDeg(diagonalDeg: 50)) - 33.9) < 0.1, "the One: about 34 degrees")
+    check(abs(auraWidth - 49.3) < 0.1, "the Aura: about 49 degrees")
+    for fov in [air, GlassesOptics.auraFovYDeg] {
+        // Check it the long way: the glasses' focal length in pixels, and how many pixels the width spans across the middle.
+        let focal = 540 / tan(fov * .pi / 360)
+        let spanned = 2 * focal * tan(SpaceSettings.readabilityWidthDeg(fovYDeg: fov) * .pi / 360)
+        check(abs(spanned - 1440) < 0.5, "Readability's width spans 1440 glasses pixels at \(fov) degrees tall: \(spanned)")
+    }
+    check(SpaceSettings.readabilityWidthDeg(fovYDeg: .nan) == auraWidth, "no field known: the Aura's")
+
+    // Glasses plugged in after it was turned on: the width follows them, unless it was changed by hand.
+    var follow = before
+    follow.setReadability(true)
+    check(follow.fitReadability(fovYDeg: air) && abs(follow.widthDeg - 31.0) < 0.1, "the Air plugged in: 31 degrees")
+    check(!follow.fitReadability(fovYDeg: air), "the same glasses again: nothing to do")
+    follow.setReadability(false)
+    check(follow == before, "off still puts everything back exactly")
+    var byHand = before
+    byHand.setReadability(true)
+    byHand.widthDeg = 45
+    check(!byHand.fitReadability(fovYDeg: air) && byHand.widthDeg == 45, "a width changed by hand is kept")
+    var fromEarlier = SpaceSettings()
+    fromEarlier.readability = true
+    fromEarlier.screens = 1
+    fromEarlier.widthDeg = 34
+    fromEarlier.readabilityBefore = ReadabilityBefore(screens: 2, widthDeg: 40, screenYawDeg: [], screenPitchDeg: [])
+    check(fromEarlier.fitReadability(fovYDeg: GlassesOptics.auraFovYDeg) && abs(fromEarlier.widthDeg - 49.3) < 0.1,
+          "Readability on from an earlier version (34 degrees): the Aura gets its own width")
+    let oldFile = try? JSONDecoder().decode(ReadabilityBefore.self, from: Data(#"{"screens":2,"widthDeg":40,"screenYawDeg":[],"screenPitchDeg":[]}"#.utf8))
+    check(oldFile?.setWidthDeg == nil && oldFile?.screens == 2, "an earlier file's kept values still read")
 
     // The log line has the before and after values.
     var on = before
     on.setReadability(true)
     let line = SpaceSettings.readabilityLine(from: before, to: on)
-    check(line.contains("Readability: on") && line.contains("screens 3 -> 1") && line.contains("width 55 -> 34")
+    check(line.contains("Readability: on") && line.contains("screens 3 -> 1") && line.contains("width 55 -> 49")
           && line.contains("screen moves moved -> none") && line.contains("1920x1080 -> 1440x810"), "the log line: \(line)")
 }
 
