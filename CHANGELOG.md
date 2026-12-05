@@ -2,6 +2,16 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.20
+
+Details: [docs/release-notes-0.5.20.md](docs/release-notes-0.5.20.md).
+
+- **PC screens no longer get stuck reconnecting.** The host's UDP stream ports (base + 9 to + 11, 50998 to 51000 for
+  base 50989) are inside macOS's temporary-port range (49152 and up). When one was taken, the stream failed to start
+  and every retry failed too. SETUP now swaps a taken port for a free one (HostPorts, the phone reads it from
+  `server_port=`), a failed start answers 503 and closes what it opened, and a resume with a stream left over stops
+  the old session first. Found on Windows on 5 Dec 2026; compiled on the Intel Air, not yet tried with a phone.
+
 ## 0.5.19
 
 Details: [docs/release-notes-0.5.19.md](docs/release-notes-0.5.19.md). From corvusmod's VITURE Luma Ultra report
