@@ -2,6 +2,19 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.19
+
+Details: [docs/release-notes-0.5.19.md](docs/release-notes-0.5.19.md). From corvusmod's VITURE Luma Ultra report
+([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21)).
+
+- **VITURE glasses' cameras are found, the right way round.** A Luma Ultra's camera is 0C45:636B, its camera maker's
+  (Sonix) USB vendor with no glasses name, so Glasses camera never found it. Under USB camera it was taken as facing
+  the person and mirrored, so the right hand showed as the left. GlassesCamera now also knows VITURE's cameras by
+  vendor and product, as VITURE's SDK 2.4.3 does: 0C45:636B (Luma Pro, Luma Cyber, Luma Ultra) and 0C45:6368 (Beast).
+  Such a camera is the glasses camera and is not mirrored.
+- Compiled on the Intel Air and the core checks pass (1708). Not yet tried with VITURE glasses; the camera's width of
+  view is taken as a common webcam's.
+
 ## 0.5.18
 
 Details: [docs/release-notes-0.5.18.md](docs/release-notes-0.5.18.md).
