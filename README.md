@@ -6,11 +6,11 @@ It is the Mac version of [Pocket XR](https://github.com/pocket-xr/pocket-xr), th
 for Android phones, and of [Pocket XR for Steam Deck](https://github.com/pocket-xr/pocket-xr-deck). Same glasses,
 same rules, no account and no paid tier.
 
-> **A first version.** Pocket XR for Mac 0.3 has been used with one pair of glasses on one Mac: the **XREAL Aura on an
-> Intel MacBook Air (macOS 14)**. There it showed one to three screens, 3D, head tracking, Steady mode, the control
-> panel, saved arrangements, the launcher, Pocket mode, a game controller, and hand tracking with the Aura's camera and
-> with the Mac's own. A user has also reported the **XREAL 1S on a MacBook Pro with an M4 Pro** working, with three
-> screens (November 2026), the first report from an Apple Silicon Mac. No other glasses have been tried. If you try it,
+> **Still early.** Pocket XR for Mac is developed with the **XREAL Aura on an Intel MacBook Air (macOS 14)**. There it
+> showed one to three screens, 3D, head tracking, Steady mode, the control panel, saved arrangements, the launcher,
+> Pocket mode, a game controller, and hand tracking with the Aura's camera and with the Mac's own. Users have reported
+> the **XREAL 1S on a MacBook Pro with an M4 Pro**, the **XREAL Aura on a MacBook Pro with an M3 Pro**, the **XREAL
+> Air on a MacBook Air** and the **VITURE Luma Ultra** showing their screens (see [Glasses](#glasses)). If you try it,
 > please use **Send logs to Mike** in the menu, whether it works or not.
 
 ## Download
@@ -21,8 +21,8 @@ same rules, no account and no paid tier.
 3. macOS asks to allow **Screen Recording**: allow it in System Settings, Privacy & Security, Screen Recording, then
    open Pocket XR again. It is how Pocket XR shows your screens in the glasses.
 
-Needs macOS 14 or newer. One app for Intel and Apple Silicon Macs (on Apple Silicon, one user's report so far: an
-M4 Pro with the XREAL 1S).
+Needs macOS 14 or newer. One app for Intel and Apple Silicon Macs (on Apple Silicon, users' reports so far: an
+M4 Pro with the XREAL 1S and an M3 Pro with the XREAL Aura).
 
 ## Show this Mac on your phone
 
@@ -157,10 +157,13 @@ To see every tour step and settings pane as pictures, without glasses:
 | Glasses | Head tracking | 3D side by side |
 | --- | --- | --- |
 | XREAL Aura | Yes, seen working | Yes, Pocket XR turns it on, seen working |
-| XREAL 1S | A user's report (M4 Pro MacBook Pro, Nov 2026): works, three screens; head tracking not said | Written, not reported |
+| XREAL Aura on an M3 Pro MacBook Pro | A user's report (December 2026): works, plugged straight in. Small text in Steady mode was blurry below about 90 % until 0.5.17 | Not said |
+| XREAL 1S | A user's report (M4 Pro MacBook Pro, Nov 2026): works, three screens; head tracking not said | 3D showed everything in the middle until 0.5.9; not yet retried |
 | XREAL One, One Pro, One Pro+ | Written, not tried on a Mac | Written, not tried on a Mac |
-| XREAL Air, Air 2, Air 2 Pro, Air 2 Ultra, VITURE | Experimental switch in Settings, not tried on a Mac by the project | From the glasses' own menu |
-| VITURE Pro XR, Pro, Luma, Luma Pro, Luma XR (first generation) | Experimental switch in Settings, their own protocol (0.5.16), untested on a Mac | From the glasses' own menu |
+| XREAL Air | A user's report (MacBook Air): head tracking ran, and screens showed once Pocket XR found the display macOS names "Air" (0.5.3); Smooth Follow half screens fixed in 0.5.5 | From the glasses' own menu |
+| XREAL Air 2, Air 2 Pro, Air 2 Ultra, VITURE | Experimental switch in Settings, not tried on a Mac | From the glasses' own menu |
+| VITURE Luma Ultra | A user's report ([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21), 0.5.11): two screens shown; head tracking not tried (the switch was off). Hand tracking worked with the USB camera setting, mirrored | From the glasses' own menu |
+| VITURE Pro XR, Pro, Luma, Luma Pro, Luma XR (first generation) | Experimental switch in Settings, their own protocol (0.5.16, from a Pro XR user on an M1 MacBook Air with no head tracking), untested on a Mac | From the glasses' own menu |
 | XBX A01, XBX A01+ | Experimental switch in Settings (the Air's stream on HID interface 1), untested | From the glasses' own menu |
 
 USB HID head tracking (the Air family, the XBX and VITURE) is off until **Head tracking for XREAL Air and VITURE
@@ -194,9 +197,17 @@ People whose reports led to fixes:
   name (0.5.6).
 - **MiaRabbitFan** (Reddit): the XREAL Air glasses report (0 reports a second) that led to the Air's start command
   fix and the clearer head tracking line in the Glasses report (0.5.0).
-- **Dmitriy**: logs from his XREAL Air on a MacBook Air, which showed Pocket XR never found the Air's display, named
-  just "Air" by macOS (0.5.3), the idea for Readability (0.5.4), and the report that Smooth Follow showed half of
-  each screen (0.5.5).
+- **Dmitriy Cherdantsev**: logs from his XREAL Air on a MacBook Air, which showed Pocket XR never found the Air's
+  display, named just "Air" by macOS (0.5.3), the idea for Readability (0.5.4), and the report that Smooth Follow
+  showed half of each screen (0.5.5).
+- **Accurate_Citron_774** (Reddit): the first Apple Silicon report, with the XREAL 1S on an M4 Pro, which led to Text
+  size (0.5.8), the 3D switch (0.5.9) and the fix for a screen showing itself inside itself (0.5.13).
+- **Pierre Zammit**, again: asking for taps on the glasses (0.5.8) and recording his taps' values (0.5.10).
+- **Woodboah** (Reddit): this Mac's own screen as a PC screen on the Aura's puck, and apps opening on the PC screen
+  (0.5.14); and external monitors, with **aaronstockdale** (0.5.15).
+- **corvusmod**: the first VITURE report, with the Luma Ultra ([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21)).
+- Reddit users with a VITURE Pro XR on an M1 MacBook Air (VITURE head tracking, 0.5.16) and an XREAL Aura on an M3
+  Pro MacBook Pro (sharper small text in Steady mode, 0.5.17).
 
 ## Licence
 
