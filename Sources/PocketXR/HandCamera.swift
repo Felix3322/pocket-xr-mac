@@ -21,20 +21,11 @@ struct HandCameraFrame {
 /// Opens one camera and reports the hands in each frame. Its work is done off the main thread; [onFrame] is called
 /// on that queue.
 final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    /// The names a pair of glasses' camera goes by. Only a camera with one of these in its name is ever taken as
-    /// the glasses': the Mac's own camera faces the wrong way and is never used unasked.
-    static let glassesNames: [String] = ["xreal", "aura", "viture", "rokid"]
-
-    /// The glasses' camera: an external video device with a glasses name, nil when there is none.
+    /// The glasses' camera: an external video device with a glasses name or USB ids (GlassesCamera), nil when there is none.
     static func glassesCamera() -> AVCaptureDevice? {
         let found = AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .video, position: .unspecified)
         return found.devices.first { isGlasses($0) }
     }
-
-    /// The glasses makers' USB vendor numbers as macOS writes them in a camera's model ("UVC Camera VendorID_13080
-    /// ProductID_1082"): XREAL 0x3318, VITURE 0x35CA. The XREAL Aura's camera is listed by macOS as plain "UVC
-    /// Camera 0" (seen 16 Nov 2026), with no maker's name in it, so the name alone does not find it.
-    static let glassesVendors: [String] = ["vendorid_13080", "vendorid_13770"]
 
     /// The Mac's built-in camera.
     static func macCamera() -> AVCaptureDevice? {
@@ -42,11 +33,10 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
         return found.devices.first
     }
 
+    /// A glasses camera, by name or USB ids (GlassesCamera). Only such a camera is ever taken as the glasses': the
+    /// Mac's own camera faces the wrong way and is never used unasked.
     static func isGlasses(_ device: AVCaptureDevice) -> Bool {
-        let name: String = device.localizedName.lowercased()
-        if glassesNames.contains(where: { name.contains($0) }) { return true }
-        let model: String = device.modelID.lowercased()
-        return glassesVendors.contains { model.contains($0) }
+        GlassesCamera.isGlasses(name: device.localizedName, model: device.modelID)
     }
 
     /// Every camera that is not the glasses': the Mac's built-in one first, then iPhones as Continuity Cameras,
@@ -80,9 +70,7 @@ final class HandCamera: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     /// The camera's width of view, degrees. macOS does not say (AVCaptureDevice.Format.videoFieldOfView is not
     /// there on the Mac), so: the Android app's measured estimate for the XREAL Aura, a common webcam's otherwise.
     static func fovDeg(of device: AVCaptureDevice) -> Double {
-        let name: String = device.localizedName.lowercased()
-        let xreal: Bool = name.contains("xreal") || name.contains("aura") || device.modelID.lowercased().contains("vendorid_13080")
-        return xreal ? HandCameraModel.auraFovDeg : HandCameraModel.unknownFovDeg
+        GlassesCamera.isXreal(name: device.localizedName, model: device.modelID) ? HandCameraModel.auraFovDeg : HandCameraModel.unknownFovDeg
     }
 
     let name: String
