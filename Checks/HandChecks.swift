@@ -67,6 +67,30 @@ func handChecks() {
     handPrimaryChecks()
     handGestureChecks()
     handAirChecks()
+    glassesCameraChecks()
+}
+
+/// Which camera is the glasses': issue #21's VITURE Luma Ultra (35CA:1104), whose camera is Sonix's 0C45:636B.
+private func glassesCameraChecks() {
+    // macOS writes a USB camera's ids in decimal: 0x0C45 is 3141, 0x636B 25451, 0x6368 25448.
+    let luma = "UVC Camera VendorID_3141 ProductID_25451"
+    check(GlassesCamera.usbIds(model: luma).map { $0.vendor == 0x0C45 && $0.product == 0x636B } == true,
+          "glasses camera: the USB ids are read from macOS's model")
+    check(GlassesCamera.isGlasses(name: "USB Camera", model: luma), "glasses camera: the Luma Ultra's camera (0C45:636B) is the glasses'")
+    check(GlassesCamera.isGlasses(name: "USB 2.0 Camera", model: "UVC Camera VendorID_3141 ProductID_25448"),
+          "glasses camera: the Beast's camera (0C45:6368) is the glasses'")
+    check(!GlassesCamera.isGlasses(name: "USB Camera", model: "UVC Camera VendorID_3141 ProductID_25450"),
+          "glasses camera: another Sonix camera is not")
+    check(!GlassesCamera.isGlasses(name: "HD Pro Webcam C920", model: "UVC Camera VendorID_1133 ProductID_2093"),
+          "glasses camera: a webcam is not")
+    check(!GlassesCamera.isGlasses(name: "FaceTime HD Camera", model: "Apple Camera"), "glasses camera: the Mac's own is not")
+    // What was already found stays found.
+    check(GlassesCamera.isGlasses(name: "UVC Camera 0", model: "UVC Camera VendorID_13080 ProductID_1082"),
+          "glasses camera: the Aura's camera, by XREAL's vendor number")
+    check(GlassesCamera.isGlasses(name: "VITURE Camera", model: ""), "glasses camera: by a glasses name")
+    check(GlassesCamera.isXreal(name: "UVC Camera 0", model: "UVC Camera VendorID_13080 ProductID_1082"),
+          "glasses camera: the Aura's is XREAL's (its width of view)")
+    check(!GlassesCamera.isXreal(name: "USB Camera", model: luma), "glasses camera: the Luma Ultra's is not XREAL's")
 }
 
 private func handAirChecks() {
