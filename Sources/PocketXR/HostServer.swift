@@ -41,6 +41,8 @@ final class HostServer: @unchecked Sendable {
         var audioEncrypted = true
         var video: HostVideo?
         var control: HostControl?
+        /// The UDP port given to the phone at SETUP for each stream ("video", "control", "audio").
+        var ports: [String: Int] = [:]
         var encoder: HostEncoder?
         var capture: HostCapture?
         var audio: HostAudio?
@@ -430,8 +432,10 @@ final class HostServer: @unchecked Sendable {
             guard let s else { status = 404; break }
             let type = r.target.range(of: "streamid=")
                 .map { String(r.target[$0.upperBound...].prefix { $0.isLetter || $0.isNumber }) } ?? ""
-            let port = ["audio": audioPort, "video": videoPort, "control": controlPort][type] ?? 0
-            guard port != 0 else { status = 404; break }
+            let wanted = ["audio": audioPort, "video": videoPort, "control": controlPort][type] ?? 0
+            guard wanted != 0 else { status = 404; break }
+            let port = s.ports[type] ?? HostPorts.choose(type, wanted)
+            s.ports[type] = port
             options.append(("Session", "DEADBEEFCAFE;timeout = 90"))
             options.append(("Transport", "server_port=\(port)"))
             if type == "control" { options.append(("X-SS-Connect-Data", "\(s.connectData)")) }
@@ -441,7 +445,8 @@ final class HostServer: @unchecked Sendable {
             readAnnounce(s, String(decoding: r.body, as: UTF8.self))
         case "PLAY":
             guard let s else { status = 404; break }
-            begin(s)
+            // Answered with an error when the stream could not start, so the phone's next try starts clean.
+            if !begin(s) { status = 503 }
         default:
             status = 404
         }
@@ -478,19 +483,24 @@ final class HostServer: @unchecked Sendable {
         plog("host \(index): ANNOUNCE \(s.width)x\(s.height)@\(s.fps), \(s.kbps / 1000) Mbps, packets \(s.packetSize), FEC minimum \(s.minFec), encryption \(enc), bitstream \(format)")
     }
 
-    private func begin(_ s: Session) {
-        guard s.encoder == nil else { return }
+    private func begin(_ s: Session) -> Bool {
+        guard s.encoder == nil else { return true }
         s.started = DispatchTime.now().uptimeNanoseconds
-        guard let video = HostVideo(port: videoPort, packetSize: s.packetSize, fecPercent: 20, minParity: s.minFec, clientIp: s.clientIp),
-              let control = HostControl(port: controlPort, key: s.key) else {
+        let video = HostVideo(port: s.ports["video"] ?? videoPort, packetSize: s.packetSize, fecPercent: 20, minParity: s.minFec, clientIp: s.clientIp)
+        let control = HostControl(port: s.ports["control"] ?? controlPort, key: s.key)
+        guard let video, let control else {
+            // Nothing left open: a video socket kept from a failed start held its port from every later try.
+            video?.close()
+            control?.close()
             plog("host \(index): the stream's ports could not be opened")
-            return
+            return false
         }
         s.video = video
         s.control = control
         control.gone = { [weak self] in DispatchQueue.global().async { self?.endSession("the phone went") } }
         // The rest after PLAY is answered: the screen may take seconds to come out, and the phone gives up on a slow PLAY.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in self?.finishBegin(s) }
+        return true
     }
 
     private func finishBegin(_ s: Session) {
@@ -535,7 +545,7 @@ final class HostServer: @unchecked Sendable {
             input.centre()
         }
         let i = index
-        let audio = HostAudio(port: audioPort, durationMs: s.audioMs, encrypt: s.audioEncrypted, key: s.key, keyId: s.keyId, clientIp: s.clientIp)
+        let audio = HostAudio(port: s.ports["audio"] ?? audioPort, durationMs: s.audioMs, encrypt: s.audioEncrypted, key: s.key, keyId: s.keyId, clientIp: s.clientIp)
         s.audio = audio
         let capture = HostCapture()
         lock.lock()
