@@ -152,6 +152,9 @@ enum SettingsPanesText {
     static let steadyShape = "Steady mode is on: the glasses show your screens in a row on one flat picture. Size and Screen gap here change that row. Distance, Curve and Layout come back when Steady mode is off."
     static let steady3D = "Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off."
     static let steadyPointer = "Not in Steady mode."
+    static let steadyEyes = "Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off."
+    static let steadyFade = "Not in Steady mode, where the glasses hold one flat picture."
+    static let steadyNoLink = "The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in."
 }
 
 /// The saved arrangements: use one, rename it, delete it, or save the Space as it is now.
@@ -341,8 +344,12 @@ struct SettingsPicturePane: View {
                 value: $store.s.ipdMm,
                 range: SpaceSettings.ipdRange,
                 step: 0.5,
-                valueText: String(format: "%.1f mm", store.s.ipdMm)
+                valueText: String(format: "%.1f mm", store.s.ipdMm),
+                enabled: !state.steady
             )
+            if state.steady {
+                SettingsNote(SettingsPanesText.steadyEyes)
+            }
         }
     }
 
@@ -368,10 +375,16 @@ struct SettingsPicturePane: View {
                 SettingsGlowSwatches(selection: $store.s.glowColor)
             }
             SettingsDivider()
-            SettingsRow("Edge fade", note: "A fade to black at the edges of what you see, so screens do not end at a hard line.") {
+            SettingsRow(
+                "Edge fade",
+                note: "A fade to black at the edges of what you see, so screens do not end at a hard line."
+                    + (state.steady ? " " + SettingsPanesText.steadyFade : "")
+            ) {
                 SettingsSegmented(selection: $store.s.edgeFade, values: EdgeFade.allCases, label: "Edge fade") { fade in
                     fade.title
                 }
+                .disabled(state.steady)
+                .opacity(state.steady ? 0.4 : 1)
             }
         }
     }
@@ -592,13 +605,18 @@ struct SettingsGlassesPane: View {
                 "Steady mode",
                 note: "For reading and working: the glasses hold the picture completely still themselves. Works with the Aura; the One series is not tried on a Mac yet.",
                 isOn: steadyBinding,
-                enabled: state.steadyAvailable
+                // As the control panel and the menu: with no settings link the change cannot be sent, and the switch
+                // would only spring back.
+                enabled: state.steadyAvailable && state.linkOpen
             )
+            if state.steadyAvailable && !state.linkOpen {
+                SettingsNote(SettingsPanesText.steadyNoLink, warn: true)
+            }
             if !state.steadyAvailable {
                 SettingsNote(
                     state.glassesName == nil
                         ? "Steady mode needs glasses that can hold the picture themselves. None are plugged in."
-                        : "These glasses cannot do Steady mode, or their settings link is not open yet.",
+                        : "These glasses cannot do Steady mode.",
                     warn: state.glassesName != nil
                 )
             }

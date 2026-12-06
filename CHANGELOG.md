@@ -2,6 +2,22 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.21
+
+Details: [docs/release-notes-0.5.21.md](docs/release-notes-0.5.21.md). A second look at 90hex's settings report (XREAL
+1S on a Mac, the report 0.5.12 came from): every control in the settings window checked against what the app reads.
+
+- **Eye distance and Edge fade rest in Steady mode.** Steady mode draws one flat picture for both eyes with no edge
+  fade, so both did nothing there while looking live. They are now greyed out with a note, as 3D and Pointer follows
+  head have been since 0.5.12.
+- **The Steady mode switch in Settings waits for the settings link**, as the control panel and the menu do. Before
+  the link was open it could be clicked, sprang back off and queued a change; now it is greyed out with a note until
+  the link opens. "These glasses cannot do Steady mode" no longer also says "or their settings link is not open".
+- Every other control was checked: each is read by the app, and those that wait for a restart say so. `--render-ui`
+  also draws the Glasses pane with no settings link.
+- Compiled on the Intel Air, the core checks pass (1708) and `--render-ui` draws the greyed controls and notes. Not yet
+  tried with glasses.
+
 ## 0.5.20
 
 Details: [docs/release-notes-0.5.20.md](docs/release-notes-0.5.20.md).
