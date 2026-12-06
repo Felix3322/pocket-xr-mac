@@ -405,13 +405,16 @@ struct SettingsSliderRow: View {
     let range: ClosedRange<Double>
     let step: Double
     let valueText: String
+    let enabled: Bool
 
-    init(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double, valueText: String) {
+    init(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double, valueText: String,
+         enabled: Bool = true) {
         self.title = title
         self._value = value
         self.range = range
         self.step = step
         self.valueText = valueText
+        self.enabled = enabled
     }
 
     var body: some View {
@@ -428,6 +431,8 @@ struct SettingsSliderRow: View {
                 .frame(width: 64, alignment: .trailing)
                 .accessibilityHidden(true)
         }
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.4)
         .padding(.horizontal, SettingsMetrics.inset)
         .frame(minHeight: SettingsMetrics.row)
     }

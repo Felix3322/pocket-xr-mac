@@ -30,6 +30,14 @@ enum SettingsRender {
                 written.append(url)
             }
         }
+        // Glasses plugged in before their settings link opens: Steady mode rests with a note
+        // (settings-glasses-nolink.png).
+        let noLink: AppState = sampleState()
+        noLink.linkOpen = false
+        let url: URL = folder.appendingPathComponent("settings-glasses-nolink.png")
+        if render(.glasses, store: store, state: noLink, actions: actions, to: url) {
+            written.append(url)
+        }
         return written
     }
 
