@@ -216,6 +216,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         } else {
             airRechecks = 0
         }
+        if NSScreen.glasses == nil, found != nil, unmirrorScreens() {
+            // Glasses hidden in the Mac's mirror set: macOS lists them as a screen once they are out of it, and says
+            // so with another screen change.
+            return
+        }
         guard let screen = NSScreen.glasses else {
             if window != nil { plog("glasses display: gone") }
             window?.shut()
@@ -232,7 +237,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         }
         glassesGoneSince = nil
         unmirrorScreens()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in MainActor.assumeIsolated { self?.unmirrorScreens() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in MainActor.assumeIsolated { _ = self?.unmirrorScreens() } }
         if displaysWereRemoved, Bundle.main.bundleURL.pathExtension == "app" {
             // Virtual displays made a second time in one session mislead capture (FB17797423, see VirtualDisplays), so
             // the glasses coming back starts Pocket XR afresh.
@@ -247,9 +252,17 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         state.displayText = "\(wide) x \(high), \(screen.maximumFramesPerSecond) Hz"
         state.stereo = GlassesOptics.isSideBySide(width: wide, height: high)
         matchStereoMode(screen, why: "display changed")
-        if let w = window, w.screen == screen, w.frame.size == size { return }
+        if let w = window, w.screen == screen, w.frame.size == size {
+            // The same display moved (arranged, or back from a re-plug elsewhere): the picture goes with it, rather
+            // than hanging part off its edge with the glasses' empty desktop beside it.
+            if w.frame.origin != screen.frame.origin {
+                plog("glasses display: moved to \(Int(screen.frame.minX)),\(Int(screen.frame.minY)); the picture follows it")
+                w.setFrame(screen.frame, display: true)
+            }
+            return
+        }
         window?.shut()
-        plog("glasses display: \"\(screen.localizedName)\" \(wide)x\(high), \(screen.maximumFramesPerSecond) Hz")
+        plog("glasses display: \"\(screen.localizedName)\" \(wide)x\(high), \(screen.maximumFramesPerSecond) Hz, at \(Int(screen.frame.minX)),\(Int(screen.frame.minY))" + (CGDisplayIsInMirrorSet(screen.displayID ?? 0) != 0 ? ", in a mirror set" : ""))
         ensureDisplays(glassesID: screen.displayID)
         if renderer == nil { renderer = Renderer(device: device, pixelFormat: .bgra8Unorm) }
         let w = GlassesWindow(screen: screen, device: device)
@@ -262,24 +275,38 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         updateStatus()
     }
 
-    /// 0.5.13 (XREAL 1S on an M4 Pro: one screen showed itself inside itself, "infinity screens becoming smaller and
-    /// smaller"): a floating screen in a mirror set with the glasses' display shows Pocket XR's own picture, and so
-    /// itself. The floating screens are never meant to mirror anything: any that does is taken out of mirroring, and
-    /// the glasses' own mirroring is logged.
-    private func unmirrorScreens() {
-        guard let d = displays, !d.screens.isEmpty else { return }
-        let mirrored = d.screens.map(\.id).filter { CGDisplayIsInMirrorSet($0) != 0 }
-        if let g = NSScreen.glasses?.displayID, CGDisplayIsInMirrorSet(g) != 0 {
-            let of = CGDisplayMirrorsDisplay(g)
-            plog("glasses display: in a mirror set" + (of != kCGNullDirectDisplay ? ", mirroring display \(of)" : " (others mirror it)"))
-        }
-        guard !mirrored.isEmpty else { return }
+    /// Takes the glasses, and any floating screen, out of mirroring (DisplayMirror). 0.5.13 (XREAL 1S on an M4 Pro:
+    /// one screen showed itself inside itself) took the floating screens out. 0.5.22 (the same tester's 1S, set to
+    /// mirror the Mac's screen when plugged in): mirrored glasses either were not listed as a screen at all or put
+    /// Pocket XR's picture on the Mac's own screen as well, so they are taken out too. Only while Pocket XR runs
+    /// (.forAppOnly): macOS puts the mirroring back when it quits. True when anything was changed.
+    @discardableResult
+    private func unmirrorScreens() -> Bool {
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+        var n: UInt32 = 0
+        CGGetOnlineDisplayList(16, &ids, &n)
+        let ours = Set(displays?.screens.map(\.id) ?? [])
+        // The PC screens host's displays carry the same maker number and mirror the Mac's screen while idle, on
+        // purpose (HostScreens): they are left out.
+        let all: [DisplayMirror.Display] = ids.prefix(Int(n))
+            .filter { ours.contains($0) || CGDisplayVendorNumber($0) != VirtualDisplays.vendor }
+            .map { id in
+                DisplayMirror.Display(id: id, mirrorsOf: CGDisplayMirrorsDisplay(id), builtIn: CGDisplayIsBuiltin(id) != 0,
+                                      ours: ours.contains(id))
+            }
+        let glassesID = NSScreen.glasses?.displayID
+        let out = DisplayMirror.toUnmirror(all, glassesID: glassesID, glassesOnUsb: glasses != nil)
+        guard !out.isEmpty else { return false }
         var configRef: CGDisplayConfigRef?
-        guard CGBeginDisplayConfiguration(&configRef) == .success, let config = configRef else { return }
-        let was = mirrored.map { "\($0) (mirroring \(CGDisplayMirrorsDisplay($0)))" }
-        for id in mirrored { CGConfigureDisplayMirrorOfDisplay(config, id, kCGNullDirectDisplay) }
-        let r = CGCompleteDisplayConfiguration(config, .forSession)
-        plog("virtual displays: \(was.joined(separator: ", ")) were in a mirror set: taken out (\(r == .success ? "done" : "error \(r.rawValue)"))")
+        guard CGBeginDisplayConfiguration(&configRef) == .success, let config = configRef else { return false }
+        let was = out.map { id -> String in
+            let kind = ours.contains(id) ? "floating screen" : (id == glassesID ? "glasses" : (CGDisplayIsBuiltin(id) != 0 ? "Mac's screen" : "display"))
+            return "\(kind) \(id) (mirroring \(CGDisplayMirrorsDisplay(id)))"
+        }
+        for id in out { CGConfigureDisplayMirrorOfDisplay(config, id, kCGNullDirectDisplay) }
+        let r = CGCompleteDisplayConfiguration(config, .forAppOnly)
+        plog("mirroring: \(was.joined(separator: ", ")) taken out while Pocket XR runs (\(r == .success ? "done" : "error \(r.rawValue)"))")
+        return r == .success
     }
 
     private func glassesChanged(to g: Glasses?) {
@@ -539,6 +566,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             return
         }
         recompute()
+        // The saved choice turned off while Steady mode is on or waiting to come back (Reset to defaults, a restored
+        // settings file): Steady mode goes off too. Before 0.5.22 a Reset left the glasses in Steady mode, and a
+        // restart then saved it as on again.
+        if old.steadyOn, !new.steadyOn, state.steady || steadyPending.value {
+            plog("Steady mode: the saved choice is now off; turning it off")
+            steadyPending.value = false
+            if state.steady { settings?.setSteady(false) }
+        }
         if old.want3D != new.want3D {
             plog("3D side by side: \(new.want3D ? "on" : "off")")
             if new.want3D { state.stereoNote = nil }
@@ -734,7 +769,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             var r = CGBeginDisplayConfiguration(&config)
             if r == .success {
                 CGConfigureDisplayWithDisplayMode(config, id, list[i], nil)
-                r = CGCompleteDisplayConfiguration(config, .forSession)
+                // Only while Pocket XR runs: macOS puts the glasses' own mode back when it quits.
+                r = CGCompleteDisplayConfiguration(config, .forAppOnly)
             }
             let result = r == .success ? "done" : "refused (\(r.rawValue))"
             if let c = current, c.sideBySide == modes[i].sideBySide, c.pixelWidth == modes[i].pixelWidth, c.pixelHeight == modes[i].pixelHeight {

@@ -2,6 +2,34 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.22
+
+Details: [docs/release-notes-0.5.22.md](docs/release-notes-0.5.22.md). From 90hex's report on 0.5.21 (XREAL 1S on a
+MacBook, 6 Dec 2026): half screens, a blank screen in front, Settings lost, and glasses that stayed broken after
+quitting until macOS's display settings file was deleted.
+
+- **Glasses set to mirror the Mac's screen.** His glasses mirror the Mac's screen whenever they are plugged in.
+  Pocket XR covers the glasses' display with its own picture, and only logged the mirroring: with the Mac's screen
+  leading the set macOS does not list the glasses at all, and with the glasses leading it the Mac's own screen shows
+  Pocket XR's picture too, so Settings cannot be found. The glasses (or the Mac's screen mirroring them) are now taken
+  out of mirroring while Pocket XR runs (DisplayMirror). With no glasses screen listed, the one display that mirrors
+  and is neither the Mac's nor Pocket XR's is taken for the glasses; with two such it guesses at neither.
+- **Display changes last only while Pocket XR runs.** Taking out of mirroring, the glasses' 2D / 3D display mode and
+  the arrangement beside the Mac's screen were made "for the session" and outlasted a quit. They are now made for the
+  app only (CGCompleteDisplayConfiguration .forAppOnly), so macOS puts its own back when Pocket XR quits, even after a
+  crash. The PC screens host's own arranging is unchanged.
+- **The picture follows its display.** When the glasses' display moved without changing size (arranged, or back from
+  a re-plug, such as Steady mode's Ultrawide 3840 x 1080 to 3D's 3840 x 1080), the picture stayed where it was, part
+  off the display's edge with the glasses' empty desktop beside it. It is now moved with it. The log line for the
+  glasses' display now gives its place and whether it is in a mirror set.
+- **Reset to defaults turns Steady mode off.** The saved choice went off but the glasses stayed in Steady mode, and a
+  restart then saved it as on again. Turning the saved choice off (Reset, a restored settings file) now ends Steady
+  mode.
+- Compiled on the Intel Air and the core checks pass (1717, with the new mirror checks). Not yet tried with glasses:
+  Mike has only an Aura, which was not plugged in, and mirroring at plug-in has never been tried with Pocket XR. Not
+  explained yet without his log: the pointer that never showed. In Steady mode the 1S is in Ultrawide, which macOS
+  offers at 60 Hz only.
+
 ## 0.5.21
 
 Details: [docs/release-notes-0.5.21.md](docs/release-notes-0.5.21.md). A second look at 90hex's settings report (XREAL

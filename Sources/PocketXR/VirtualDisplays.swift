@@ -11,6 +11,8 @@ import PocketXRCore
 /// virtual display comes back. When this object goes away, so do the displays, and macOS moves their windows back to
 /// the Mac's own screen.
 final class VirtualDisplays {
+    /// The maker number every floating screen carries, so they can be told apart from real displays.
+    static let vendor: UInt32 = 0x5058
     struct Screen {
         let display: CGVirtualDisplay
         let id: CGDirectDisplayID
@@ -32,7 +34,7 @@ final class VirtualDisplays {
             d.maxPixelsHigh = UInt32(height * (hiDPI ? 2 : 1))
             // About a 27 inch screen at this size, so macOS picks sensible text sizes.
             d.sizeInMillimeters = CGSize(width: 600, height: 340)
-            d.vendorID = 0x5058 // "PX"
+            d.vendorID = Self.vendor // "PX"
             d.productID = 0x0100 + UInt32(i)
             d.serialNum = 0x0001 + UInt32(i)
             d.terminationHandler = { _, _ in plog("virtual display \(i + 1): ended by macOS") }
@@ -100,7 +102,9 @@ final class VirtualDisplays {
         }
         // The Mac's screen at 0,0 is also the main display again: the menu bar and new windows stay on it.
         for w in wanted { CGConfigureDisplayOrigin(config, w.id, Int32(w.x), Int32(w.y)) }
-        let rc = CGCompleteDisplayConfiguration(config, .forSession)
+        // Only while Pocket XR runs (0.5.22): the arrangement, the glasses' place in it included, is macOS's own again
+        // after a quit.
+        let rc = CGCompleteDisplayConfiguration(config, .forAppOnly)
         let places: [String] = wanted.map { w in
             let b = CGDisplayBounds(w.id)
             return "\(Int(b.minX)),\(Int(b.minY)) \(Int(b.width))x\(Int(b.height))"
