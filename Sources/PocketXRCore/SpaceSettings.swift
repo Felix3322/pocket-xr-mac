@@ -221,6 +221,11 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public var want3D = true
     /// Eye distance, millimetres.
     public var ipdMm = 63.0
+    /// Depth between windows (WindowDepth): in 3D, each window on a screen is drawn a little behind the one in front
+    /// of it, and the desktop behind them all. Off by default.
+    public var windowDepth = false
+    /// How much depth between windows, 0.1 to 1.
+    public var windowDepthAmount = WindowDepth.defaultAmount
     /// The focused screen's outline, 0 off to 1.
     public var glow = 1.0
     public var glowColor = GlowColor.blue
@@ -399,6 +404,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         s.distance = min(max(s.distance, Self.distanceRange.lowerBound), Self.distanceRange.upperBound)
         s.curve = min(max(s.curve, Self.curveRange.lowerBound), Self.curveRange.upperBound)
         s.ipdMm = min(max(s.ipdMm, Self.ipdRange.lowerBound), Self.ipdRange.upperBound)
+        s.windowDepthAmount = min(max(s.windowDepthAmount, WindowDepth.amountRange.lowerBound), WindowDepth.amountRange.upperBound)
         s.glow = min(max(s.glow, 0), 1)
         s.brightness = min(max(s.brightness, Self.brightnessRange.lowerBound), Self.brightnessRange.upperBound)
         s.displayDelayMs = min(max(s.displayDelayMs, Self.delayRange.lowerBound), Self.delayRange.upperBound)
@@ -431,6 +437,8 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         presets = try c.decodeIfPresent([SpacePreset].self, forKey: .presets) ?? d.presets
         want3D = try c.decodeIfPresent(Bool.self, forKey: .want3D) ?? d.want3D
         ipdMm = try c.decodeIfPresent(Double.self, forKey: .ipdMm) ?? d.ipdMm
+        windowDepth = try c.decodeIfPresent(Bool.self, forKey: .windowDepth) ?? d.windowDepth
+        windowDepthAmount = try c.decodeIfPresent(Double.self, forKey: .windowDepthAmount) ?? d.windowDepthAmount
         glow = try c.decodeIfPresent(Double.self, forKey: .glow) ?? d.glow
         glowColor = try c.decodeIfPresent(GlowColor.self, forKey: .glowColor) ?? d.glowColor
         edgeFade = try c.decodeIfPresent(EdgeFade.self, forKey: .edgeFade) ?? d.edgeFade

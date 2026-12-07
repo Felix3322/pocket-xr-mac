@@ -38,6 +38,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     /// "This Mac's screen in the glasses": the capture of the Mac's own screen, shown as the screen after the floating
     /// ones (OwnScreenPanel), and which display it is.
     private var ownCapture: DisplayCapture?
+    /// Depth between windows: each screen's windows, asked for before each frame.
+    private let windowDepth = WindowDepthLive()
     private var ownCaptureID: CGDirectDisplayID?
     /// The pointer's ring (PointerLocator): since when, and on which floating screen.
     private var locatorSince: Double?
@@ -225,6 +227,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             if window != nil { plog("glasses display: gone") }
             window?.shut()
             window = nil
+            windowDepth.stop()
             state.displayText = nil
             // 16 Nov 2026 (Mike unplugged the Aura and "the apps wont open on my mac screen anymore as if theres still
             // another monitor connected"): with no glasses the virtual displays cannot be seen, so they go, and macOS
@@ -457,6 +460,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 self.captures.forEach { $0.stop() }
                 self.captures = []
                 self.stopOwnCapture(why: "the glasses are gone")
+                // No frames are drawn now, so nothing would tell it the depth is no longer wanted.
+                self.windowDepth.stop()
                 self.displays = nil
                 self.displaysWereRemoved = true
                 self.state.virtualScreens = 0
@@ -677,6 +682,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         o.edgeFade = state.steady ? .off : s.edgeFade
         o.mono = state.steady
         o.focused = pointerScreen
+        o.windowDepth = s.windowDepth ? s.windowDepthAmount : 0
         renderOptions = o
     }
 
@@ -734,6 +740,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             options.pointerTexture = quickPointer.texture
         }
         options.locator = locatorRing()
+        // Depth between windows: each panel's display as the desktop has it, in the panels' order. Drawn only with a
+        // picture for each eye (not in 2D, nor in Steady mode's one picture), and then alone are the windows looked at.
+        var screens = [CGRect]()
+        for (i, _) in shown.enumerated() where i < captures.count { screens.append(CGDisplayBounds(captures[i].displayID)) }
+        if let c = ownCapture, shown.count == captures.count + 1 { screens.append(CGDisplayBounds(c.displayID)) }
+        renderer.layers = windowDepth.frame(wanted: sbs && options.windowDepth > 0, screens: screens, panels: panels.count,
+                                            leavingOut: window?.windowNumber ?? 0)
         renderer.draw(drawable: drawable, head: head, panels: panels, options: options)
     }
 
@@ -1287,6 +1300,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         updateMenu()
         captures.forEach { $0.stop() }
         ownCapture?.stop()
+        windowDepth.stop()
         window?.shut()
         stopTracking()
         var done = false
