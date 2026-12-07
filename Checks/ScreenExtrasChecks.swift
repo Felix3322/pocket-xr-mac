@@ -41,6 +41,21 @@ func screenExtrasChecks() {
         check(false, "three screens laid out")
     }
 
+    // Head scroll's range with the Mac's screen shown: it is kept last but sits on the left, so the row's ends are not
+    // its first and last screens. From those two alone the rightmost floating screen was out of reach in Steady mode.
+    check(OwnScreenPanel.yawRange([]) == nil, "no screens: no range")
+    if placed.count == 3, let ends = OwnScreenPanel.yawRange(placed) {
+        check(near(ends.lowDeg, placed[1].yawDeg) && near(ends.highDeg, placed[2].yawDeg), "the range runs from the rightmost floating screen to the Mac's screen")
+        check(ends.lowDeg < min(placed[0].yawDeg, placed[2].yawDeg), "the first and the last screens alone would stop short of the rightmost")
+    } else {
+        check(false, "a range for three screens")
+    }
+    if let plain = OwnScreenPanel.yawRange(SpaceLayout.arrange(layout: .row, aspects: [16.0 / 9, 16.0 / 9, 16.0 / 9], widthDeg: 40, distance: 1.4, curve: 0)) {
+        check(near(plain.lowDeg, -42) && near(plain.highDeg, 42), "without it, a row's range is its first and last screens, as before")
+    } else {
+        check(false, "a range for a plain row")
+    }
+
     // The setting: off in an older settings file, and kept.
     let old = try? JSONDecoder().decode(SpaceSettings.self, from: Data(#"{"screens": 2}"#.utf8))
     check(old?.ownScreenInGlasses == false, "the Mac's screen in the glasses is off in an older settings file")
