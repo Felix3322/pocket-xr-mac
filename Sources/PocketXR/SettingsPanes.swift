@@ -153,6 +153,7 @@ enum SettingsPanesText {
     static let steady3D = "Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off."
     static let steadyPointer = "Not in Steady mode."
     static let steadyEyes = "Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off."
+    static let windowDepth = "Each window on a screen sits a little behind the one in front of it, and the desktop behind them all, so they stand apart as things at different distances do. Only in 3D. Pocket XR reads where your windows are and their order, nothing in them. Not yet tried with glasses."
     static let steadyFade = "Not in Steady mode, where the glasses hold one flat picture."
     static let steadyNoLink = "The glasses' settings link is not open yet, so Steady mode cannot be turned on or off. It opens a few seconds after the glasses are plugged in."
 }
@@ -349,6 +350,21 @@ struct SettingsPicturePane: View {
             )
             if state.steady {
                 SettingsNote(SettingsPanesText.steadyEyes)
+            }
+            SettingsDivider()
+            SettingsRow("Depth between windows", note: SettingsPanesText.windowDepth) {
+                SettingsToggle(isOn: $store.s.windowDepth, label: "Depth between windows", enabled: !state.steady)
+            }
+            if store.s.windowDepth {
+                SettingsDivider()
+                SettingsSliderRow(
+                    "How much depth",
+                    value: $store.s.windowDepthAmount,
+                    range: WindowDepth.amountRange,
+                    step: 0.05,
+                    valueText: SettingsFormat.percent(store.s.windowDepthAmount),
+                    enabled: !state.steady
+                )
             }
         }
     }

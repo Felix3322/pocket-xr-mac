@@ -119,6 +119,13 @@ Pocket XR lives in the menu bar, under the glasses icon. A two minute tour opens
 - **This Mac's screen in the glasses** (Settings, Space, Screens; off by default): one more screen, left of the
   others, showing the Mac's own screen as it is, so it can be read in the glasses without moving apps over (0.5.17,
   not yet tried with glasses).
+- **Depth between windows** (Settings, Picture, 3D; off by default; not yet tried with glasses): in 3D side by side,
+  each window on a screen is drawn a little behind the one in front of it, and the desktop behind them all, so the
+  windows stand apart as things at different distances do. The front window, the menu bar and menus stay at the
+  screen's own distance; with Stage Manager on, its strip of waiting apps is one level behind the windows on the
+  stage. Each level back is the same step of 1 / distance, so the same shift between the eyes on a
+  near or a far screen: about 2.5 pixels a level at the usual amount, 5 at the most. Pocket XR reads only where the
+  windows are and their order (no titles, nothing in them), about thirty times a second while it is on.
 - **Settings…**: a live picture of your Space, presets, eye distance, brightness, the glow around the screen you look
   at and its colour, edge fade, head scroll, pointer follows head, the tracking readings, a Glasses report, settings
   saved to and restored from a file, open at login.
@@ -151,6 +158,13 @@ To see every tour step and settings pane as pictures, without glasses:
 
 ```bash
 "build/Pocket XR.app/Contents/MacOS/PocketXR" --render-ui ~/Desktop/pocket-xr-pictures
+```
+
+To check Depth between windows without glasses (this Mac's windows and their levels, then made-up windows drawn off
+screen in 3D, each level checked against where it should be for each eye):
+
+```bash
+"build/Pocket XR.app/Contents/MacOS/PocketXR" --window-depth ~/Desktop/pocket-xr-depth.png
 ```
 ## Glasses
 

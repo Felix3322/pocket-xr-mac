@@ -30,6 +30,17 @@ if args.contains("--hid-list") {
     exit(0)
 }
 
+// PocketXR --window-depth [OUT.png] [--screen SHOT.png]
+//                          depth between windows with no glasses: this Mac's windows and the level each would be
+//                          drawn at (no titles), then made-up windows drawn off screen in 3D and each level checked
+//                          against where it should be for each eye; with --screen, a picture of the main display
+//                          (from `screencapture -x SHOT.png`) drawn with its windows at their levels
+if let i = args.firstIndex(of: "--window-depth") {
+    let out = i + 1 < args.count && !args[i + 1].hasPrefix("--") ? args[i + 1] : nil
+    let screen = args.firstIndex(of: "--screen").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+    exit(WindowDepthTools.run(outPath: out, screen: screen))
+}
+
 if args.contains("--imu-test") {
     Log.shared.echo = true
     let g = Glasses.detect(UsbDevices.list())
