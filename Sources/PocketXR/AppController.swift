@@ -701,8 +701,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             _ = pose.drawPose(now: ProcessInfo.processInfo.systemUptime, framePeriod: framePeriod, options: trackingOptions)
             let look = pose.yawPitchDeg
             let delta = steadyScroll.step(offsetYawDeg: -look.yaw, pitchDeg: look.pitch, dtS: framePeriod) * steadyScrollScale
-            let low = min(shown.first?.yawDeg ?? 0, shown.last?.yawDeg ?? 0), high = max(shown.first?.yawDeg ?? 0, shown.last?.yawDeg ?? 0)
-            steadyScrollYaw = HeadScroll.clamp(viewYawDeg: steadyScrollYaw, deltaDeg: delta, lowDeg: low, highDeg: high)
+            // The row's two ends. Not its first and last screens once this Mac's screen is shown: that one is kept last
+            // and sits on the left, so from those two alone the floating screens right of the first were out of reach.
+            let ends = OwnScreenPanel.yawRange(shown) ?? (lowDeg: 0, highDeg: 0)
+            steadyScrollYaw = HeadScroll.clamp(viewYawDeg: steadyScrollYaw, deltaDeg: delta, lowDeg: ends.lowDeg, highDeg: ends.highDeg)
             if steadyScrollYaw != 0 {
                 for i in shown.indices { shown[i].yawDeg += steadyScrollYaw }
             }

@@ -66,4 +66,16 @@ public enum OwnScreenPanel {
         guard hasOwn, laidOut.count > 1 else { return laidOut }
         return Array(laidOut.dropFirst()) + [laidOut[0]]
     }
+
+    /// The least and greatest turn of the head among [panels], degrees: how far Head scroll slides the row. With the
+    /// Mac's screen kept last but shown on the left, the first and last screens are no longer the row's two ends.
+    public static func yawRange(_ panels: [PanelPlacement]) -> (lowDeg: Double, highDeg: Double)? {
+        guard let first = panels.first else { return nil }
+        var low = first.yawDeg, high = first.yawDeg
+        for p in panels.dropFirst() {
+            low = min(low, p.yawDeg)
+            high = max(high, p.yawDeg)
+        }
+        return (lowDeg: low, highDeg: high)
+    }
 }
