@@ -55,7 +55,7 @@ final class HostInput: @unchecked Sendable {
             if !warned {
                 warned = true
                 plog("host: input: Pocket XR is not allowed to control this Mac (System Settings, Privacy & Security, Accessibility): the phone's mouse and keys are not let through")
-                HostPermissions.show(because: "Your phone's mouse and keys can't reach this Mac yet.")
+                HostPermissions.show(because: String(localized: "Your phone's mouse and keys can't reach this Mac yet.", comment: "Phone permissions: the phone's input needs Accessibility."))
             }
             return
         }

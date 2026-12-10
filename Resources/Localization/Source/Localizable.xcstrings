@@ -52,6 +52,23 @@
         }
       }
     },
+    "%1$@ is already %2$@.": {
+      "comment": "Settings > Shortcuts: the keys are already used.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is already %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les touches %1$@ servent déjà à %2$@."
+          }
+        }
+      }
+    },
     "%1$@ · %2$@ wide · %3$@ away": {
       "comment": "Settings > Space preview: screens, angular width and distance.",
       "localizations": {
@@ -1119,6 +1136,23 @@
         }
       }
     },
+    "Calibrated on %1$@: the five dots land within %2$@ degrees.": {
+      "comment": "Hand tracking: calibration succeeded.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibrated on %1$@: the five dots land within %2$@ degrees."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibré le %1$@ : les cinq points sont à moins de %2$@ degrés."
+          }
+        }
+      }
+    },
     "Calibrating": {
       "comment": "Settings > Hands: calibration is running.",
       "localizations": {
@@ -1183,6 +1217,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calibrage arrêté."
+          }
+        }
+      }
+    },
+    "Calibration stopped: no pinch for 30 seconds.": {
+      "comment": "Hand tracking: calibration timed out.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibration stopped: no pinch for 30 seconds."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibrage arrêté : aucun pincement pendant 30 secondes."
           }
         }
       }
@@ -1727,6 +1778,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Point %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Downloading Moonlight…": {
+      "comment": "PC screens: downloading Moonlight.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading Moonlight…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de Moonlight…"
           }
         }
       }
@@ -3108,6 +3176,23 @@
         }
       }
     },
+    "Installing Moonlight…": {
+      "comment": "PC screens: installing Moonlight.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installing Moonlight…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation de Moonlight…"
+          }
+        }
+      }
+    },
     "It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.": {
       "comment": "Settings > Controls: how Pocket mode ends.",
       "localizations": {
@@ -3567,6 +3652,23 @@
         }
       }
     },
+    "Look and pinch aims with your head, so there is no reach to set.": {
+      "comment": "Settings > Hands: look and pinch has no reach.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Look and pinch aims with your head, so there is no reach to set."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarder et pincer vise avec votre tête : il n'y a pas de portée à définir."
+          }
+        }
+      }
+    },
     "Look around": {
       "comment": "Tour step title.",
       "localizations": {
@@ -3835,6 +3937,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Menu ou Options : panneau de contrôle."
+          }
+        }
+      }
+    },
+    "Moonlight could not be copied into Applications.": {
+      "comment": "PC screens: Moonlight could not be installed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moonlight could not be copied into Applications."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moonlight n'a pas pu être copié dans Applications."
           }
         }
       }
@@ -4379,6 +4498,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas en mode Steady : les lunettes y maintiennent une image plate, donc la 3D revient quand le mode Steady est désactivé."
+          }
+        }
+      }
+    },
+    "Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.": {
+      "comment": "Hand tracking: calibration did not keep.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non conservé : les cinq pincements étaient à %@ degrés des points. Réessayez, la main sur chaque point au moment de pincer."
           }
         }
       }
@@ -5246,6 +5382,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Image : vos écrans vus de derrière votre siège. Ils grandissent, se rapprochent et se courbent au fil des réglages."
+          }
+        }
+      }
+    },
+    "Pin": {
+      "comment": "Launcher menu: add an app to the pinned row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Épingler"
           }
         }
       }
@@ -6814,6 +6967,23 @@
         }
       }
     },
+    "Send logs to Mike": {
+      "comment": "Settings > Help: sends the log to the developer.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send logs to Mike"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer les journaux à Mike"
+          }
+        }
+      }
+    },
     "Set your reach": {
       "comment": "Settings > Hands: starts setting the reach.",
       "localizations": {
@@ -7014,6 +7184,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher un autre ordinateur dans ces lunettes"
+          }
+        }
+      }
+    },
+    "Show in Finder": {
+      "comment": "Launcher menu: show the app in Finder.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show in Finder"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans le Finder"
           }
         }
       }
@@ -7783,6 +7970,23 @@
         }
       }
     },
+    "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.": {
+      "comment": "Tour: menu body.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux à Mike."
+          }
+        }
+      }
+    },
     "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.": {
       "comment": "Tour: menu body.",
       "localizations": {
@@ -7847,6 +8051,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les commandes ci-dessous fonctionnent tout le temps. Pour quand vous ne jouez pas."
+          }
+        }
+      }
+    },
+    "The download could not be opened.": {
+      "comment": "PC screens: Moonlight download could not be opened.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download could not be opened."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement n'a pas pu être ouvert."
+          }
+        }
+      }
+    },
+    "The download did not finish.": {
+      "comment": "PC screens: Moonlight download failed.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download did not finish."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement n'a pas abouti."
+          }
+        }
+      }
+    },
+    "The download has no Moonlight in it.": {
+      "comment": "PC screens: Moonlight download has no app.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download has no Moonlight in it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le téléchargement ne contient pas Moonlight."
           }
         }
       }
@@ -8769,6 +9024,23 @@
         }
       }
     },
+    "Unpin": {
+      "comment": "Launcher menu: remove an app from the pinned row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unpin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désépingler"
+          }
+        }
+      }
+    },
     "Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.": {
       "comment": "Tour: unplugging the glasses.",
       "localizations": {
@@ -8833,6 +9105,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réutiliser %@"
+          }
+        }
+      }
+    },
+    "Use Control, Option or Command with it.": {
+      "comment": "Settings > Shortcuts: a shortcut needs a modifier.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Control, Option or Command with it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez Contrôle, Option ou Commande."
           }
         }
       }
@@ -9534,6 +9823,23 @@
         }
       }
     },
+    "Your phone asked to set this Mac up.": {
+      "comment": "Phone permissions: the phone asked to set up this Mac.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone asked to set this Mac up."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre téléphone a demandé à configurer ce Mac."
+          }
+        }
+      }
+    },
     "Your phone can wake this Mac from sleep (Wake for network access is on)": {
       "comment": "Menu: Wake-on-LAN is on.",
       "localizations": {
@@ -9585,6 +9891,23 @@
         }
       }
     },
+    "Your phone tried to show this Mac's screen.": {
+      "comment": "Phone permissions: the phone tried to stream this Mac.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone tried to show this Mac's screen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre téléphone a tenté d'afficher l'écran de ce Mac."
+          }
+        }
+      }
+    },
     "Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.": {
       "comment": "Settings > Help: what Screen 1 is this Mac's own screen does.",
       "localizations": {
@@ -9598,6 +9921,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le premier écran PC de votre téléphone affiche l'écran principal de ce Mac, celui avec la barre des menus, au lieu d'un écran supplémentaire. Avec Pocket XR 1.6.51 sur votre téléphone, chaque écran PC peut le choisir lui-même (Écran, Le sien), et les écrans PC 2 et suivants affichent alors vos autres moniteurs. Prend effet la prochaine fois que votre téléphone ouvre l'écran."
+          }
+        }
+      }
+    },
+    "Your phone's mouse and keys can't reach this Mac yet.": {
+      "comment": "Phone permissions: the phone's input needs Accessibility.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone's mouse and keys can't reach this Mac yet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La souris et le clavier de votre téléphone ne peuvent pas encore atteindre ce Mac."
           }
         }
       }
@@ -10057,6 +10397,23 @@
         }
       }
     },
+    "macOS did not accept this copy of Moonlight.": {
+      "comment": "PC screens: Gatekeeper rejected Moonlight.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS did not accept this copy of Moonlight."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n'a pas accepté cette copie de Moonlight."
+          }
+        }
+      }
+    },
     "macOS does not see their display yet. The port or the cable may not carry video.": {
       "comment": "Tour: macOS does not see the glasses' display.",
       "localizations": {
@@ -10121,6 +10478,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS ne voit pas cette caméra. Choisissez-en une autre dans Caméra."
+          }
+        }
+      }
+    },
+    "macOS would not give Pocket XR %@: another app may use it. Choose other keys.": {
+      "comment": "Settings > Shortcuts: macOS refused the keys.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS would not give Pocket XR %@: another app may use it. Choose other keys."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS n'a pas accordé %@ à Pocket XR : une autre app l'utilise peut-être. Choisissez d'autres touches."
           }
         }
       }

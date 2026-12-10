@@ -181,7 +181,7 @@ enum TourCopy {
     static var steadyNote: String { String(localized: "Works with the XREAL Aura. The One series has not been tried on a Mac yet.", comment: "Tour: Steady mode support.") }
 
     // 7. Always in your menu bar
-    static var menuBody: String { String(localized: "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.", comment: "Tour: menu body.") }
+    static var menuBody: String { String(localized: "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.", comment: "Tour: menu body.") }
     static var menuOpen: String { String(localized: "Click the glasses icon to open the menu.", comment: "Tour: opening the menu.") }
     static var menuQuit: String { String(localized: "\"Quit and put the glasses back\" returns your glasses to normal.", comment: "Tour: quitting restores the glasses.") }
     static var menuUnplug: String { String(localized: "Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.", comment: "Tour: unplugging the glasses.") }

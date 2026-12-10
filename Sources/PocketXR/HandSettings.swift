@@ -283,9 +283,9 @@ struct HandsSettingsSection: View {
     }
 
     private var reachBlocker: String? {
-        if !state.handsRunning { return "Start hands first." }
-        if look { return "Look and pinch aims with your head, so there is no reach to set." }
-        if state.handsSeen == 0 { return "Hold a hand up where the camera can see it." }
+        if !state.handsRunning { return String(localized: "Start hands first.", comment: "Settings > Hands: reach needs hand tracking.") }
+        if look { return String(localized: "Look and pinch aims with your head, so there is no reach to set.", comment: "Settings > Hands: look and pinch has no reach.") }
+        if state.handsSeen == 0 { return String(localized: "Hold a hand up where the camera can see it.", comment: "Settings > Hands: reach needs a hand in view.") }
         return nil
     }
 

@@ -712,10 +712,18 @@ struct LauncherMenuView: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return VStack(spacing: 0) {
-            LauncherMenuRow(symbol: menu.pinned ? "pin.slash" : "pin", title: menu.pinned ? "Unpin" : "Pin") {
+            LauncherMenuRow(
+                symbol: menu.pinned ? "pin.slash" : "pin",
+                title: menu.pinned
+                    ? String(localized: "Unpin", comment: "Launcher menu: remove an app from the pinned row.")
+                    : String(localized: "Pin", comment: "Launcher menu: add an app to the pinned row.")
+            ) {
                 model.togglePin(menu.app)
             }
-            LauncherMenuRow(symbol: "folder", title: "Show in Finder") {
+            LauncherMenuRow(
+                symbol: "folder",
+                title: String(localized: "Show in Finder", comment: "Launcher menu: show the app in Finder.")
+            ) {
                 model.showInFinder(menu.app)
             }
         }
@@ -744,6 +752,8 @@ struct LauncherMenuRow: View {
                 Text(title)
                     .font(Font.system(size: 16, weight: .regular))
                     .foregroundColor(hover ? Color.white : Color.lookInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 12)

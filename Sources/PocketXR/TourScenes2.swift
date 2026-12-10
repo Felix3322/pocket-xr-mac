@@ -198,7 +198,7 @@ extension TourScenes {
         String(localized: "Layout", comment: "Tour picture: menu row."),
         String(localized: "Settings…", comment: "Tour picture: menu row."),
         String(localized: "Tour of Pocket XR", comment: "Tour picture: menu row."),
-        String(localized: "Send logs", comment: "Tour picture: menu row."),
+        String(localized: "Send logs to Mike", comment: "Tour picture: menu row."),
         String(localized: L10n.menuQuit),
     ]
 

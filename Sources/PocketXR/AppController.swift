@@ -1369,10 +1369,14 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     func changeShortcut(id: String, keyCode: UInt32, modifiers: UInt32, label: String) -> String? {
         guard let sc = Shortcut.all.first(where: { $0.id == id }) else { return nil }
         guard modifiers & (Shortcut.control | Shortcut.option | Shortcut.command) != 0 else {
-            return "Use Control, Option or Command with it."
+            return String(localized: "Use Control, Option or Command with it.", comment: "Settings > Shortcuts: a shortcut needs a modifier.")
         }
         if let clash = Shortcut.all.first(where: { $0.id != id && $0.keyCode == keyCode && $0.modifiers == modifiers }) {
-            return "\(label) is already \(clash.title)."
+            return String.localizedStringWithFormat(
+                String(localized: "%1$@ is already %2$@.", comment: "Settings > Shortcuts: the keys are already used."),
+                label,
+                clash.title
+            )
         }
         // Pocket XR's own keys are let go first, so a refusal here is someone else's. The test key goes as soon as it
         // is made (HotKey lets go of its keys when it goes).
@@ -1380,7 +1384,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let free: Bool = HotKey(keyCode: keyCode, modifiers: modifiers, action: {}) != nil
         if !free {
             registerShortcuts()
-            return "macOS would not give Pocket XR \(label): another app may use it. Choose other keys."
+            return String.localizedStringWithFormat(
+                String(localized: "macOS would not give Pocket XR %@: another app may use it. Choose other keys.", comment: "Settings > Shortcuts: macOS refused the keys."),
+                label
+            )
         }
         let usual: Bool = keyCode == sc.usualKeyCode && modifiers == (Shortcut.control | Shortcut.option)
         ShortcutChoices.set(id, usual ? nil : ShortcutChoice(keyCode: keyCode, modifiers: modifiers, label: label))
@@ -1539,7 +1546,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         menu.addItem(.separator())
         menu.addItem(item(String(localized: L10n.menuSettings), #selector(menuSettings), key: ","))
         menu.addItem(item(String(localized: L10n.menuTour), #selector(menuTour)))
-        menu.addItem(item(String(localized: "Send logs", comment: "Menu item that opens an email with the log."), #selector(menuSendLogs)))
+        menu.addItem(item(String(localized: "Send logs to Mike", comment: "Menu item that opens an email with the log."), #selector(menuSendLogs)))
         menu.addItem(.separator())
         menu.addItem(item(String(localized: L10n.menuQuit), #selector(menuQuit), key: "q"))
     }

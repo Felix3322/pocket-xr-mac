@@ -27,7 +27,12 @@ final class HandsPrefs: ObservableObject {
     static let cameraKey = "hands_camera"
     static let calibrationKey = "hands_calibration"
     static let resultKey = "hands_calibration_result"
+    static let resultLocaleKey = "hands_calibration_result_locale"
     static let reachKey = "hands_reach_centre"
+
+    private static var resultLanguage: String {
+        Bundle.main.preferredLocalizations.first ?? Locale.current.identifier
+    }
 
     private let defaults: UserDefaults?
 
@@ -52,8 +57,10 @@ final class HandsPrefs: ObservableObject {
         didSet {
             if let lastResult {
                 defaults?.set(lastResult, forKey: Self.resultKey)
+                defaults?.set(Self.resultLanguage, forKey: Self.resultLocaleKey)
             } else {
                 defaults?.removeObject(forKey: Self.resultKey)
+                defaults?.removeObject(forKey: Self.resultLocaleKey)
             }
         }
     }
@@ -92,7 +99,15 @@ final class HandsPrefs: ObservableObject {
         camera = HandCameraChoice(stored: defaults?.string(forKey: Self.cameraKey))
         let numbers: [Double]? = (defaults?.array(forKey: Self.calibrationKey) as? [NSNumber])?.map { $0.doubleValue }
         calibration = numbers.flatMap { HandCalibration(numbers: $0) }
-        lastResult = defaults?.string(forKey: Self.resultKey)
+        let storedResult: String? = defaults?.string(forKey: Self.resultKey)
+        let storedLocale: String? = defaults?.string(forKey: Self.resultLocaleKey)
+        if let storedResult, storedLocale == Self.resultLanguage {
+            lastResult = storedResult
+        } else {
+            lastResult = nil
+            defaults?.removeObject(forKey: Self.resultKey)
+            defaults?.removeObject(forKey: Self.resultLocaleKey)
+        }
         let reach: [Double]? = (defaults?.array(forKey: Self.reachKey) as? [NSNumber])?.map { $0.doubleValue }
         if let reach, reach.count == 2, reach.allSatisfy({ $0.isFinite }) {
             reachCentre = HandPoint(x: reach[0], y: reach[1])
@@ -554,15 +569,23 @@ final class HandTracking {
             return
         }
         let result: HandCalibrationRun.Result = current.result()
-        let off = String(format: "%.1f", result.rmsDeg)
+        let off = SettingsFormat.decimal(result.rmsDeg, fractionDigits: 1)
         plog("hands: calibration \(result.ok ? "kept" : "not kept"), \(off) degrees off, \(result.calibration.numbers.map { String(format: "%.3f", $0) }.joined(separator: " "))")
         if result.ok {
             prefs.calibration = result.calibration
             let day = DateFormatter()
-            day.dateFormat = "d MMM yyyy"
-            endCalibration("Calibrated on \(day.string(from: Date())): the five dots land within \(off) degrees.")
+            day.locale = .current
+            day.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
+            endCalibration(String.localizedStringWithFormat(
+                String(localized: "Calibrated on %1$@: the five dots land within %2$@ degrees.", comment: "Hand tracking: calibration succeeded."),
+                day.string(from: Date()),
+                off
+            ))
         } else {
-            endCalibration("Not kept: the five pinches were \(off) degrees off the dots. Try again, with your hand over each dot as you pinch.")
+            endCalibration(String.localizedStringWithFormat(
+                String(localized: "Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.", comment: "Hand tracking: calibration did not keep."),
+                off
+            ))
         }
     }
 
@@ -583,7 +606,7 @@ final class HandTracking {
     private func armCalibrationTimer() {
         runTimer?.invalidate()
         let t = Timer(timeInterval: Self.calibrationIdleSeconds, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.endCalibration("Calibration stopped: no pinch for 30 seconds.") }
+            MainActor.assumeIsolated { self?.endCalibration(String(localized: "Calibration stopped: no pinch for 30 seconds.", comment: "Hand tracking: calibration timed out.")) }
         }
         RunLoop.main.add(t, forMode: .common)
         runTimer = t
@@ -691,7 +714,15 @@ enum HandsRender {
         withGlasses.glassesFound = true
         withGlasses.cameraName = "XREAL Aura Camera"
         withGlasses.calibration = HandCalibration(a: 1.04, b: 0.01, c: -2.1, d: -0.02, e: 0.97, f: 1.4)
-        withGlasses.lastResult = "Calibrated on 16 Nov 2026: the five dots land within 0.8 degrees."
+        let sampleDay = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 16)) ?? Date()
+        let sampleDate = DateFormatter()
+        sampleDate.locale = .current
+        sampleDate.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
+        withGlasses.lastResult = String.localizedStringWithFormat(
+            String(localized: "Calibrated on %1$@: the five dots land within %2$@ degrees.", comment: "Hand tracking: calibration succeeded."),
+            sampleDate.string(from: sampleDay),
+            SettingsFormat.decimal(0.8, fractionDigits: 1)
+        )
         let first: URL = folder.appendingPathComponent("hands-settings.png")
         if write(section(store: store, state: state, prefs: withGlasses), scale: 2, to: first) { written.append(first) }
 

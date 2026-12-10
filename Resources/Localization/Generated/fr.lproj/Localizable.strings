@@ -8,6 +8,8 @@
 	<string>    Aucunes lunettes ne sont branchées sur ce Mac. Des lunettes sur un téléphone ouvrent les écrans PC depuis le téléphone.</string>
 	<key>"Quit and put the glasses back" returns your glasses to normal.</key>
 	<string>« Quitter et restaurer les réglages des lunettes » rend vos lunettes à la normale.</string>
+	<key>%1$@ is already %2$@.</key>
+	<string>Les touches %1$@ servent déjà à %2$@.</string>
 	<key>%1$@ · %2$@ wide · %3$@ away</key>
 	<string>%1$@ · large de %2$@ · à %3$@</string>
 	<key>%1$@, each %2$@ wide</key>
@@ -128,6 +130,8 @@
 	<string>Ramène les écrans devant vous, là où vous regardez.</string>
 	<key>Calibrate hand aim</key>
 	<string>Calibrer la visée de la main</string>
+	<key>Calibrated on %1$@: the five dots land within %2$@ degrees.</key>
+	<string>Calibré le %1$@ : les cinq points sont à moins de %2$@ degrés.</string>
 	<key>Calibrating</key>
 	<string>Calibrage en cours</string>
 	<key>Calibration</key>
@@ -136,6 +140,8 @@
 	<string>Le calibrage n'a pas trouvé l'écran flottant pour y afficher les points.</string>
 	<key>Calibration stopped.</key>
 	<string>Calibrage arrêté.</string>
+	<key>Calibration stopped: no pinch for 30 seconds.</key>
+	<string>Calibrage arrêté : aucun pincement pendant 30 secondes.</string>
 	<key>Camera</key>
 	<string>Caméra</string>
 	<key>Cancel</key>
@@ -200,6 +206,8 @@
 	<string>Terminé</string>
 	<key>Dot %1$lld of %2$lld</key>
 	<string>Point %1$lld sur %2$lld</string>
+	<key>Downloading Moonlight…</key>
+	<string>Téléchargement de Moonlight…</string>
 	<key>Drag a control: the screens in your glasses change as you do.</key>
 	<string>Faites glisser un réglage : les écrans dans vos lunettes changent en même temps.</string>
 	<key>Drag a window onto a floating screen.</key>
@@ -362,6 +370,8 @@
 	<string>Installer</string>
 	<key>Install Moonlight?</key>
 	<string>Installer Moonlight ?</string>
+	<key>Installing Moonlight…</key>
+	<string>Installation de Moonlight…</string>
 	<key>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</key>
 	<string>Il se termine tout seul quand les lunettes sont débranchées. L'écran est couvert de noir, pas éteint, donc le rétroéclairage d'un LCD reste allumé. Pas encore essayé avec des lunettes sur un Mac.</string>
 	<key>It is always in the menu bar, under the glasses icon.</key>
@@ -416,6 +426,8 @@
 	<string>Regarder et pincer</string>
 	<key>Look and pinch aims with your head and needs no calibration.</key>
 	<string>Regarder et pincer vise avec votre tête et ne nécessite pas de calibrage.</string>
+	<key>Look and pinch aims with your head, so there is no reach to set.</key>
+	<string>Regarder et pincer vise avec votre tête : il n'y a pas de portée à définir.</string>
 	<key>Look around</key>
 	<string>Regardez autour de vous</string>
 	<key>Looking for apps</key>
@@ -448,6 +460,8 @@
 	<string>Menu ou Options</string>
 	<key>Menu or Options: control panel.</key>
 	<string>Menu ou Options : panneau de contrôle.</string>
+	<key>Moonlight could not be copied into Applications.</key>
+	<string>Moonlight n'a pas pu être copié dans Applications.</string>
 	<key>Moonlight did not start.</key>
 	<string>Moonlight n'a pas démarré.</string>
 	<key>Moonlight was not installed</key>
@@ -512,6 +526,8 @@
 	<string>Pas en mode Steady : les deux yeux voient la même image plate, donc l'écart des yeux revient quand le mode Steady est désactivé.</string>
 	<key>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</key>
 	<string>Pas en mode Steady : les lunettes y maintiennent une image plate, donc la 3D revient quand le mode Steady est désactivé.</string>
+	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
+	<string>Non conservé : les cinq pincements étaient à %@ degrés des points. Réessayez, la main sur chaque point au moment de pincer.</string>
 	<key>Not now</key>
 	<string>Plus tard</string>
 	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
@@ -614,6 +630,8 @@
 	<string>Image : vos écrans autour de votre Mac.</string>
 	<key>Picture: your screens seen from behind your seat. They grow, come nearer and curve as the controls change.</key>
 	<string>Image : vos écrans vus de derrière votre siège. Ils grandissent, se rapprochent et se courbent au fil des réglages.</string>
+	<key>Pin</key>
+	<string>Épingler</string>
 	<key>Pinch</key>
 	<string>Pincer</string>
 	<key>Pinch and move</key>
@@ -798,6 +816,8 @@
 	<string>Sélectionné</string>
 	<key>Send logs</key>
 	<string>Envoyer les journaux</string>
+	<key>Send logs to Mike</key>
+	<string>Envoyer les journaux à Mike</string>
 	<key>Set your reach</key>
 	<string>Définir votre portée</string>
 	<key>Set: the box is centred where you pinched.</key>
@@ -822,6 +842,8 @@
 	<string>Raccourcis</string>
 	<key>Show another computer in these glasses</key>
 	<string>Afficher un autre ordinateur dans ces lunettes</string>
+	<key>Show in Finder</key>
+	<string>Afficher dans le Finder</string>
 	<key>Show this Mac on your phone</key>
 	<string>Afficher ce Mac sur votre téléphone</string>
 	<key>Side by side</key>
@@ -912,6 +934,8 @@
 	<string>La lumière de la caméra est allumée pendant que les mains fonctionnent.</string>
 	<key>The camera's picture is black. Is its lens covered, or the room dark?</key>
 	<string>L'image de la caméra est noire. L'objectif est-il couvert, ou la pièce est-elle sombre ?</string>
+	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</key>
+	<string>Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux à Mike.</string>
 	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</key>
 	<string>Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux.</string>
 	<key>The controller is left to your games.</key>
@@ -920,6 +944,12 @@
 	<string>La manette est désactivée pour Pocket XR.</string>
 	<key>The controls below work all the time. For when you are not playing a game.</key>
 	<string>Les commandes ci-dessous fonctionnent tout le temps. Pour quand vous ne jouez pas.</string>
+	<key>The download could not be opened.</key>
+	<string>Le téléchargement n'a pas pu être ouvert.</string>
+	<key>The download did not finish.</key>
+	<string>Le téléchargement n'a pas abouti.</string>
+	<key>The download has no Moonlight in it.</key>
+	<string>Le téléchargement ne contient pas Moonlight.</string>
 	<key>The glasses are in 2D now.</key>
 	<string>Les lunettes sont en 2D.</string>
 	<key>The glasses are in 3D now.</key>
@@ -1032,6 +1062,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Saisissez le PIN affiché par votre téléphone</string>
 	<key>Type to search  ·  Return opens  ·  Esc closes</key>
 	<string>Tapez pour rechercher  ·  Entrée ouvre  ·  Échap ferme</string>
+	<key>Unpin</key>
+	<string>Désépingler</string>
 	<key>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</key>
 	<string>Débranchez les lunettes et les écrans flottants disparaissent d'eux-mêmes. Vos fenêtres reviennent sur l'écran de votre Mac.</string>
 	<key>Untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
@@ -1040,6 +1072,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Utiliser</string>
 	<key>Use %@ again</key>
 	<string>Réutiliser %@</string>
+	<key>Use Control, Option or Command with it.</key>
+	<string>Ajoutez Contrôle, Option ou Commande.</string>
 	<key>Use it to move and resize your screens</key>
 	<string>Utilisez-la pour déplacer et redimensionner vos écrans</string>
 	<key>Use the usual keys for all</key>
@@ -1122,14 +1156,20 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Vos lunettes sont connectées, mais les écrans ne s'affichent pas encore dessus. Le menu indique où en sont les choses.</string>
 	<key>Your hand moves the pointer, a pinch clicks.</key>
 	<string>Votre main déplace le pointeur, un pincement clique.</string>
+	<key>Your phone asked to set this Mac up.</key>
+	<string>Votre téléphone a demandé à configurer ce Mac.</string>
 	<key>Your phone can wake this Mac from sleep (Wake for network access is on)</key>
 	<string>Votre téléphone peut réveiller ce Mac (Réveil pour accès réseau est activé)</string>
 	<key>Your phone can wake this Mac from sleep while it is on its power adapter</key>
 	<string>Votre téléphone peut réveiller ce Mac quand il est sur son adaptateur secteur</string>
 	<key>Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.</key>
 	<string>Votre téléphone affiche ce Mac via Pocket XR lui-même désormais, sans Sunshine. Quitter l'ancien assistant PC Pocket XR et les Sunshines qu'il lance ? Les téléphones qu'il a autorisés restent autorisés. Ensuite, vous pourrez déplacer l'assistant PC Pocket XR et Sunshine de Applications vers la corbeille.</string>
+	<key>Your phone tried to show this Mac's screen.</key>
+	<string>Votre téléphone a tenté d'afficher l'écran de ce Mac.</string>
 	<key>Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.</key>
 	<string>Le premier écran PC de votre téléphone affiche l'écran principal de ce Mac, celui avec la barre des menus, au lieu d'un écran supplémentaire. Avec Pocket XR 1.6.51 sur votre téléphone, chaque écran PC peut le choisir lui-même (Écran, Le sien), et les écrans PC 2 et suivants affichent alors vos autres moniteurs. Prend effet la prochaine fois que votre téléphone ouvre l'écran.</string>
+	<key>Your phone's mouse and keys can't reach this Mac yet.</key>
+	<string>La souris et le clavier de votre téléphone ne peuvent pas encore atteindre ce Mac.</string>
 	<key>Your reach</key>
 	<string>Votre portée</string>
 	<key>Your screens</key>
@@ -1178,6 +1218,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>macOS 15 et versions ultérieures le demande de nouveau environ une fois par mois.</string>
 	<key>macOS asks you to quit and reopen Pocket XR after you allow it.</key>
 	<string>macOS vous demande de quitter et de rouvrir Pocket XR après l'autorisation.</string>
+	<key>macOS did not accept this copy of Moonlight.</key>
+	<string>macOS n'a pas accepté cette copie de Moonlight.</string>
 	<key>macOS does not see their display yet. The port or the cable may not carry video.</key>
 	<string>macOS ne voit pas encore leur écran. Le port ou le câble ne transporte peut-être pas la vidéo.</string>
 	<key>macOS sees one to six extra displays, to the right of your own screen. Full screen and Mission Control work on them as on any display.</key>
@@ -1186,6 +1228,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>macOS voit leur écran : %@.</string>
 	<key>macOS shows no such camera. Choose another under Camera.</key>
 	<string>macOS ne voit pas cette caméra. Choisissez-en une autre dans Caméra.</string>
+	<key>macOS would not give Pocket XR %@: another app may use it. Choose other keys.</key>
+	<string>macOS n'a pas accordé %@ à Pocket XR : une autre app l'utilise peut-être. Choisissez d'autres touches.</string>
 	<key>macOS would not give Pocket XR these keys, so this one does not work.</key>
 	<string>macOS n'a pas accordé ces touches à Pocket XR ; ce raccourci ne fonctionne pas.</string>
 	<key>menu.quit</key>

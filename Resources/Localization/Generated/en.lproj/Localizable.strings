@@ -8,6 +8,8 @@
 	<string>    No glasses are plugged into this Mac. Glasses on a phone open PC screens from the phone.</string>
 	<key>"Quit and put the glasses back" returns your glasses to normal.</key>
 	<string>"Quit and put the glasses back" returns your glasses to normal.</string>
+	<key>%1$@ is already %2$@.</key>
+	<string>%1$@ is already %2$@.</string>
 	<key>%1$@ · %2$@ wide · %3$@ away</key>
 	<string>%1$@ · %2$@ wide · %3$@ away</string>
 	<key>%1$@, each %2$@ wide</key>
@@ -128,6 +130,8 @@
 	<string>Brings the screens in front of where you are looking now.</string>
 	<key>Calibrate hand aim</key>
 	<string>Calibrate hand aim</string>
+	<key>Calibrated on %1$@: the five dots land within %2$@ degrees.</key>
+	<string>Calibrated on %1$@: the five dots land within %2$@ degrees.</string>
 	<key>Calibrating</key>
 	<string>Calibrating</string>
 	<key>Calibration</key>
@@ -136,6 +140,8 @@
 	<string>Calibration could not find the floating screen to show its dots on.</string>
 	<key>Calibration stopped.</key>
 	<string>Calibration stopped.</string>
+	<key>Calibration stopped: no pinch for 30 seconds.</key>
+	<string>Calibration stopped: no pinch for 30 seconds.</string>
 	<key>Camera</key>
 	<string>Camera</string>
 	<key>Cancel</key>
@@ -200,6 +206,8 @@
 	<string>Done</string>
 	<key>Dot %1$lld of %2$lld</key>
 	<string>Dot %1$lld of %2$lld</string>
+	<key>Downloading Moonlight…</key>
+	<string>Downloading Moonlight…</string>
 	<key>Drag a control: the screens in your glasses change as you do.</key>
 	<string>Drag a control: the screens in your glasses change as you do.</string>
 	<key>Drag a window onto a floating screen.</key>
@@ -362,6 +370,8 @@
 	<string>Install</string>
 	<key>Install Moonlight?</key>
 	<string>Install Moonlight?</string>
+	<key>Installing Moonlight…</key>
+	<string>Installing Moonlight…</string>
 	<key>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</key>
 	<string>It ends by itself when the glasses are unplugged. The screen is covered in black, not switched off, so the backlight of an LCD stays on. Not tried with glasses on a Mac yet.</string>
 	<key>It is always in the menu bar, under the glasses icon.</key>
@@ -416,6 +426,8 @@
 	<string>Look and pinch</string>
 	<key>Look and pinch aims with your head and needs no calibration.</key>
 	<string>Look and pinch aims with your head and needs no calibration.</string>
+	<key>Look and pinch aims with your head, so there is no reach to set.</key>
+	<string>Look and pinch aims with your head, so there is no reach to set.</string>
 	<key>Look around</key>
 	<string>Look around</string>
 	<key>Looking for apps</key>
@@ -448,6 +460,8 @@
 	<string>Menu or Options</string>
 	<key>Menu or Options: control panel.</key>
 	<string>Menu or Options: control panel.</string>
+	<key>Moonlight could not be copied into Applications.</key>
+	<string>Moonlight could not be copied into Applications.</string>
 	<key>Moonlight did not start.</key>
 	<string>Moonlight did not start.</string>
 	<key>Moonlight was not installed</key>
@@ -512,6 +526,8 @@
 	<string>Not in Steady mode: both eyes see the same flat picture there, so eye distance comes back when Steady mode is off.</string>
 	<key>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</key>
 	<string>Not in Steady mode: the glasses hold one flat picture there, so 3D comes back when Steady mode is off.</string>
+	<key>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</key>
+	<string>Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.</string>
 	<key>Not now</key>
 	<string>Not now</string>
 	<key>Not plugged in yet. Plug them into a USB-C port that carries video. The tour works without them.</key>
@@ -614,6 +630,8 @@
 	<string>Picture: your screens around your Mac.</string>
 	<key>Picture: your screens seen from behind your seat. They grow, come nearer and curve as the controls change.</key>
 	<string>Picture: your screens seen from behind your seat. They grow, come nearer and curve as the controls change.</string>
+	<key>Pin</key>
+	<string>Pin</string>
 	<key>Pinch</key>
 	<string>Pinch</string>
 	<key>Pinch and move</key>
@@ -798,6 +816,8 @@
 	<string>Selected</string>
 	<key>Send logs</key>
 	<string>Send logs</string>
+	<key>Send logs to Mike</key>
+	<string>Send logs to Mike</string>
 	<key>Set your reach</key>
 	<string>Set your reach</string>
 	<key>Set: the box is centred where you pinched.</key>
@@ -822,6 +842,8 @@
 	<string>Shortcuts</string>
 	<key>Show another computer in these glasses</key>
 	<string>Show another computer in these glasses</string>
+	<key>Show in Finder</key>
+	<string>Show in Finder</string>
 	<key>Show this Mac on your phone</key>
 	<string>Show this Mac on your phone</string>
 	<key>Side by side</key>
@@ -912,6 +934,8 @@
 	<string>The camera's light is on while hands are running.</string>
 	<key>The camera's picture is black. Is its lens covered, or the room dark?</key>
 	<string>The camera's picture is black. Is its lens covered, or the room dark?</string>
+	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</key>
+	<string>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</string>
 	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</key>
 	<string>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</string>
 	<key>The controller is left to your games.</key>
@@ -920,6 +944,12 @@
 	<string>The controller is off for Pocket XR.</string>
 	<key>The controls below work all the time. For when you are not playing a game.</key>
 	<string>The controls below work all the time. For when you are not playing a game.</string>
+	<key>The download could not be opened.</key>
+	<string>The download could not be opened.</string>
+	<key>The download did not finish.</key>
+	<string>The download did not finish.</string>
+	<key>The download has no Moonlight in it.</key>
+	<string>The download has no Moonlight in it.</string>
 	<key>The glasses are in 2D now.</key>
 	<string>The glasses are in 2D now.</string>
 	<key>The glasses are in 3D now.</key>
@@ -1032,6 +1062,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Type the PIN your phone shows</string>
 	<key>Type to search  ·  Return opens  ·  Esc closes</key>
 	<string>Type to search  ·  Return opens  ·  Esc closes</string>
+	<key>Unpin</key>
+	<string>Unpin</string>
 	<key>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</key>
 	<string>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</string>
 	<key>Untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
@@ -1040,6 +1072,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Use</string>
 	<key>Use %@ again</key>
 	<string>Use %@ again</string>
+	<key>Use Control, Option or Command with it.</key>
+	<string>Use Control, Option or Command with it.</string>
 	<key>Use it to move and resize your screens</key>
 	<string>Use it to move and resize your screens</string>
 	<key>Use the usual keys for all</key>
@@ -1122,14 +1156,20 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Your glasses are connected, but the screens are not showing on them yet. The menu says where things stand.</string>
 	<key>Your hand moves the pointer, a pinch clicks.</key>
 	<string>Your hand moves the pointer, a pinch clicks.</string>
+	<key>Your phone asked to set this Mac up.</key>
+	<string>Your phone asked to set this Mac up.</string>
 	<key>Your phone can wake this Mac from sleep (Wake for network access is on)</key>
 	<string>Your phone can wake this Mac from sleep (Wake for network access is on)</string>
 	<key>Your phone can wake this Mac from sleep while it is on its power adapter</key>
 	<string>Your phone can wake this Mac from sleep while it is on its power adapter</string>
 	<key>Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.</key>
 	<string>Your phone shows this Mac through Pocket XR itself now, with no Sunshine. Quit the old Pocket XR PC helper and the Sunshines it runs? Phones it allowed stay allowed. Afterwards you can move Pocket XR PC helper and Sunshine from Applications to the Bin.</string>
+	<key>Your phone tried to show this Mac's screen.</key>
+	<string>Your phone tried to show this Mac's screen.</string>
 	<key>Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.</key>
 	<string>Your phone's first PC screen shows this Mac's main screen, the one with the menu bar, instead of an extra screen. With Pocket XR 1.6.51 on your phone, each PC screen can choose this itself (Screen, Its own), and PC screens 2 and on then show your other monitors. Takes effect the next time your phone opens the screen.</string>
+	<key>Your phone's mouse and keys can't reach this Mac yet.</key>
+	<string>Your phone's mouse and keys can't reach this Mac yet.</string>
 	<key>Your reach</key>
 	<string>Your reach</string>
 	<key>Your screens</key>
@@ -1178,6 +1218,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>macOS 15 and later asks again about once a month.</string>
 	<key>macOS asks you to quit and reopen Pocket XR after you allow it.</key>
 	<string>macOS asks you to quit and reopen Pocket XR after you allow it.</string>
+	<key>macOS did not accept this copy of Moonlight.</key>
+	<string>macOS did not accept this copy of Moonlight.</string>
 	<key>macOS does not see their display yet. The port or the cable may not carry video.</key>
 	<string>macOS does not see their display yet. The port or the cable may not carry video.</string>
 	<key>macOS sees one to six extra displays, to the right of your own screen. Full screen and Mission Control work on them as on any display.</key>
@@ -1186,6 +1228,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>macOS sees their display: %@.</string>
 	<key>macOS shows no such camera. Choose another under Camera.</key>
 	<string>macOS shows no such camera. Choose another under Camera.</string>
+	<key>macOS would not give Pocket XR %@: another app may use it. Choose other keys.</key>
+	<string>macOS would not give Pocket XR %@: another app may use it. Choose other keys.</string>
 	<key>macOS would not give Pocket XR these keys, so this one does not work.</key>
 	<string>macOS would not give Pocket XR these keys, so this one does not work.</string>
 	<key>menu.quit</key>

@@ -239,7 +239,7 @@ final class HostHelper: @unchecked Sendable {
             guard shared.screens.prepare(i + 1, mode) != nil else { return encode(["ok": false, "why": "the virtual screen could not be made"]) }
             return encode(["ok": true, "screen": i + 1])
         case "screens-setup":
-            HostPermissions.show(because: "Your phone asked to set this Mac up.", force: true)
+            HostPermissions.show(because: String(localized: "Your phone asked to set this Mac up.", comment: "Phone permissions: the phone asked to set up this Mac."), force: true)
             return encode(["ok": true])
         case "status", "start":
             return encode(["ok": true, "pc": computerName, "steam": false, "alvr": false, "steamvr": "off", "os": "mac", "virtual": true])

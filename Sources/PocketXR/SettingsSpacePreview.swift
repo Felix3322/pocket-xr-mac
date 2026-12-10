@@ -54,7 +54,7 @@ enum SettingsFormat {
         return (formatter.string(from: NSNumber(value: v)) ?? String(format: "%+.1f", v)) + "°"
     }
 
-    private static func decimal(_ v: Double, fractionDigits: Int) -> String {
+    static func decimal(_ v: Double, fractionDigits: Int) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = fractionDigits
