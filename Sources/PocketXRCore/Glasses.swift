@@ -97,6 +97,9 @@ public struct Glasses: Equatable, Sendable {
     /// are read only when the app's own setting says so, as they are untested on a Mac.
     public var trackingOnMac: Bool { networkImu }
 
+    /// The settings key for this model: vendor and product as four hex digits, such as "3318:0439".
+    public var key: String { String(format: "%04X:%04X", vendor, product) }
+
     /// A One family model Pocket XR knows by its USB product id (not other XREAL glasses merely taken as One family).
     public var knownOne: Bool { family == .one && Self.oneFamily[product] != nil }
 

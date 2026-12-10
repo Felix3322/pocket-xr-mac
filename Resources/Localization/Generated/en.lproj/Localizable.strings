@@ -62,6 +62,8 @@
 	<string>A phone is pairing with this Mac's PC screen %@.</string>
 	<key>A pinch still clicks where the pointer is, and the palm gestures still work.</key>
 	<string>A pinch still clicks where the pointer is, and the palm gestures still work.</string>
+	<key>A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation.</key>
+	<string>A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation.</string>
 	<key>Accessibility</key>
 	<string>Accessibility</string>
 	<key>Accessibility: allowed</key>
@@ -108,6 +110,10 @@
 	<string>As in a mirror. The box is the whole screen: keep your hand inside it. The dot is the spot on your hand that moves the pointer.</string>
 	<key>Back</key>
 	<string>Back</string>
+	<key>Back axis (Z)</key>
+	<string>Back axis (Z)</string>
+	<key>Back to 100% for yaw sensitivity.</key>
+	<string>Back to 100% for yaw sensitivity.</string>
 	<key>Back to setup</key>
 	<string>Back to setup</string>
 	<key>Battery %@</key>
@@ -166,6 +172,8 @@
 	<string>Changing it restarts Pocket XR</string>
 	<key>Changing the glasses' settings…</key>
 	<string>Changing the glasses' settings…</string>
+	<key>Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.</key>
+	<string>Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.</string>
 	<key>Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.</key>
 	<string>Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.</string>
 	<key>Click Yes on %@ to let this Mac in.</key>
@@ -196,6 +204,8 @@
 	<string>D-pad up and down: further and nearer. D-pad left and right: less curve and more curve.</string>
 	<key>D-pad up, down</key>
 	<string>D-pad up, down</string>
+	<key>Default sensitivity</key>
+	<string>Default sensitivity</string>
 	<key>Delete %@</key>
 	<string>Delete %@</string>
 	<key>Depth between windows</key>
@@ -386,6 +396,8 @@
 	<string>It needs a floating screen to show its dots on.</string>
 	<key>Keep your head still for two seconds so Pocket XR can learn the glasses' drift.</key>
 	<string>Keep your head still for two seconds so Pocket XR can learn the glasses' drift.</string>
+	<key>Kept for this model (%@). Other glasses keep their own.</key>
+	<string>Kept for this model (%@). Other glasses keep their own.</string>
 	<key>Keyboard shortcuts</key>
 	<string>Keyboard shortcuts</string>
 	<key>Keyboard shortcuts are switched off, under Shortcuts.</key>
@@ -476,6 +488,8 @@
 	<string>Moonlight was not installed</string>
 	<key>More curve</key>
 	<string>More curve</string>
+	<key>Motion sensor</key>
+	<string>Motion sensor</string>
 	<key>Move and resize with the pointer</key>
 	<string>Move and resize with the pointer</string>
 	<key>Move the pointer off the %@ edge of this screen to reach your floating screen, or click it here.</key>
@@ -564,6 +578,8 @@
 	<string>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</string>
 	<key>On</key>
 	<string>On</string>
+	<key>On: %@. Off: choose which sensor axis each app axis reads.</key>
+	<string>On: %@. Off: choose which sensor axis each app axis reads.</string>
 	<key>On: your phone can show this Mac's screens</key>
 	<string>On: your phone can show this Mac's screens</string>
 	<key>One more screen, to the left of the others, showing your Mac's own screen as it is, so you can read it in the glasses without moving apps over. Takes effect at once. Not yet tried with glasses.</key>
@@ -656,6 +672,8 @@
 	<string>Plug in your glasses</string>
 	<key>Plug in your glasses first</key>
 	<string>Plug in your glasses first</string>
+	<key>Plug in your glasses to set their motion sensor.</key>
+	<string>Plug in your glasses to set their motion sensor.</string>
 	<key>Plug in your glasses.</key>
 	<string>Plug in your glasses.</string>
 	<key>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</key>
@@ -748,6 +766,8 @@
 	<string>Reset everything</string>
 	<key>Reset reach</key>
 	<string>Reset reach</string>
+	<key>Reset to default sensitivity</key>
+	<string>Reset to default sensitivity</string>
 	<key>Reset to defaults</key>
 	<string>Reset to defaults</string>
 	<key>Reset…</key>
@@ -760,6 +780,8 @@
 	<string>Restore settings from a file</string>
 	<key>Restore…</key>
 	<string>Restore…</string>
+	<key>Right axis (X)</key>
+	<string>Right axis (X)</string>
 	<key>Right bumper</key>
 	<string>Right bumper</string>
 	<key>Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.</key>
@@ -834,6 +856,8 @@
 	<string>Set: the box is centred where you pinched.</string>
 	<key>Settings</key>
 	<string>Settings</string>
+	<key>Settings for</key>
+	<string>Settings for</string>
 	<key>Settings link open</key>
 	<string>Settings link open</string>
 	<key>Settings lists every shortcut.</key>
@@ -854,6 +878,8 @@
 	<string>Show another computer in these glasses</string>
 	<key>Show in Finder</key>
 	<string>Show in Finder</string>
+	<key>Show sensor settings</key>
+	<string>Show sensor settings</string>
 	<key>Show this Mac on your phone</key>
 	<string>Show this Mac on your phone</string>
 	<key>Side by side</key>
@@ -910,6 +936,8 @@
 	<string>Steady mode is on: the glasses show your screens in a row on one flat picture. Size and Screen gap here change that row. Distance, Curve and Layout come back when Steady mode is off.</string>
 	<key>Steady mode needs glasses that can hold the picture themselves. None are plugged in.</key>
 	<string>Steady mode needs glasses that can hold the picture themselves. None are plugged in.</string>
+	<key>Steady mode uses the glasses' own tracking; these settings do not change it.</key>
+	<string>Steady mode uses the glasses' own tracking; these settings do not change it.</string>
 	<key>Steady mode: the glasses hold the picture. − and + change its size.</key>
 	<string>Steady mode: the glasses hold the picture. − and + change its size.</string>
 	<key>Step %1$lld of %2$lld</key>
@@ -1058,6 +1086,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</string>
 	<key>Turn it on and off from the keyboard</key>
 	<string>Turn it on and off from the keyboard</string>
+	<key>Turn off to hide the axes and sensitivity; the values are kept.</key>
+	<string>Turn off to hide the axes and sensitivity; the values are kept.</string>
 	<key>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</key>
 	<string>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</string>
 	<key>Two minutes: setup, your screens, Recentre, 3D and Steady mode</key>
@@ -1078,6 +1108,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Unplug the glasses and the floating screens go away by themselves. Your windows come back to your Mac's screen.</string>
 	<key>Untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
 	<string>Untested on a Mac. macOS may ask you to allow Input Monitoring.</string>
+	<key>Up axis (Y)</key>
+	<string>Up axis (Y)</string>
 	<key>Use</key>
 	<string>Use</string>
 	<key>Use %@ again</key>
@@ -1088,6 +1120,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Use it to move and resize your screens</string>
 	<key>Use the usual keys for all</key>
 	<string>Use the usual keys for all</string>
+	<key>Use this model's axes</key>
+	<string>Use this model's axes</string>
 	<key>Uses the glasses' Spatial Anchor where they have it, so the picture also stays put when you lean or move.</key>
 	<string>Uses the glasses' Spatial Anchor where they have it, so the picture also stays put when you lean or move.</string>
 	<key>Version</key>
@@ -1152,6 +1186,10 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Yaw</string>
 	<key>Yaw %1$@, pitch %2$@, roll %3$@</key>
 	<string>Yaw %1$@, pitch %2$@, roll %3$@</string>
+	<key>Yaw sensitivity</key>
+	<string>Yaw sensitivity</string>
+	<key>Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre.</key>
+	<string>Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre.</string>
 	<key>You can install it yourself from moonlight-stream.org.</key>
 	<string>You can install it yourself from moonlight-stream.org.</string>
 	<key>You're set</key>
@@ -1268,6 +1306,12 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Plug in your glasses.</string>
 	<key>waiting for its display</key>
 	<string>waiting for its display</string>
+	<key>x left, y back, z up</key>
+	<string>x left, y back, z up</string>
+	<key>x right, y down, z front</key>
+	<string>x right, y down, z front</string>
+	<key>x right, y up, z back</key>
+	<string>x right, y up, z back</string>
 	<key>• Accessibility, for your phone's mouse and keys: %@</key>
 	<string>• Accessibility, for your phone's mouse and keys: %@</string>
 	<key>• Screen &amp; System Audio Recording, for the picture and sound: %@</key>

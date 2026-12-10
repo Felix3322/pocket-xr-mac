@@ -12,12 +12,13 @@ public enum GlassesReport {
     /// network links, the settings state read, the Mac's displays (passed in as lines), app version and macOS version
     /// (passed in). No serial numbers, no user names, no addresses other than 169.254.x.x.
     public static func text(appVersion: String, system: String, glasses: Glasses?, usb: [UsbDeviceInfo], links: [String],
-                            displays: [String], state: SettingsControl.State?, trackingLine: String) -> String {
+                            displays: [String], state: SettingsControl.State?, trackingLine: String,
+                            tuning: ImuTuning? = nil) -> String {
         var out = [String]()
         out.append("Pocket XR for Mac glasses report")
         out.append("Pocket XR for Mac \(scrub(appVersion)), \(scrub(system))")
         out.append("")
-        out.append(contentsOf: modelLines(glasses))
+        out.append(contentsOf: modelLines(glasses, tuning: tuning))
         out.append("")
         out.append("Displays:")
         if displays.isEmpty { out.append("- none listed") }
@@ -37,7 +38,7 @@ public enum GlassesReport {
         return out.joined(separator: "\n") + "\n"
     }
 
-    static func modelLines(_ glasses: Glasses?) -> [String] {
+    static func modelLines(_ glasses: Glasses?, tuning: ImuTuning? = nil) -> [String] {
         guard let g = glasses else { return ["Model: no glasses found on USB"] }
         var out = [String]()
         out.append("Model: \(scrub(g.name)) (\(g.family.rawValue) family), USB \(hex4(g.vendor)):\(hex4(g.product))")
@@ -58,7 +59,11 @@ public enum GlassesReport {
             tracking = "not known for this model: the screens are shown flat"
         }
         out.append("Head tracking link: \(tracking)")
-        out.append("Head axes: \(g.axes.label)")
+        let axes = tuning?.axes ?? g.axes
+        out.append("Head axes: \(axes.label)\(tuning?.axes == nil ? " (automatic)" : " (custom)")")
+        if let tuning, tuning != ImuTuning() {
+            out.append("Motion sensor tuning: \(tuning.logLine)")
+        }
         out.append("Control link (settings): \(g.controlLink ? "yes, TCP 169.254.2.1:52999" : "no")")
         if g.steadyCapable {
             let kind: String = g.sixDofCapable ? (g.appAnchor ? "in 6DoF (Spatial Anchor)" : "in 6DoF (the user turns 6DoF on in the glasses' menu)") : "in 3DoF"
