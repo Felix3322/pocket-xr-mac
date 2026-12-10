@@ -708,6 +708,8 @@
 	<string>Put the pointer on this Mac's screen</string>
 	<key>Puts the box back in the middle of the picture, a little low.</key>
 	<string>Puts the box back in the middle of the picture, a little low.</string>
+	<key>Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level.</key>
+	<string>Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level.</string>
 	<key>Putting the glasses back…</key>
 	<string>Putting the glasses back…</string>
 	<key>Quick pointer</key>

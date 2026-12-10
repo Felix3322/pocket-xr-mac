@@ -98,7 +98,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private func resetSteadyScroll() {
         steadyScroll.stop()
         steadyScrollYaw = 0
-        headPose?.recentre(yawDeg: 0, followTilt: false)
+        headPose?.recentre(yawDeg: 0)
     }
     private static let displayGoneGraceS = 8.0
 
@@ -975,17 +975,43 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             settings?.recentreCanvas()
             resetSteadyScroll()
         } else {
+            // The screen being looked at is the one to centre, not the gap in the middle of a row.
+            // Use the drawn pose, as the pointer does, so Smooth Follow's anchor is what is picked.
+            let yp = headPose?.yawPitchDeg ?? (yaw: 0, pitch: 0)
+            let look = Quat.aboutY(yp.yaw * .pi / 180) * Quat.aboutX(yp.pitch * .pi / 180)
+            let lookedAt: Int? = LookTarget.hit(head: look, panels: placements)?.index
+                ?? nearestPanel(to: look, in: placements)
             // Recentre is "in front of me, now": a move by hand is undone first.
             if store.s.offsetYawDeg != 0 || store.s.offsetPitchDeg != 0 {
                 store.s.offsetYawDeg = 0
                 store.s.offsetPitchDeg = 0
                 recompute()
             }
-            let middle = SpaceLayout.middle(placements)
-            headPose?.recentre(yawDeg: middle.yawDeg, followTilt: store.s.recentreFollowsTilt)
+            let target: (yawDeg: Double, pitchDeg: Double)
+            if let i = lookedAt, i < placements.count {
+                target = (placements[i].yawDeg, placements[i].pitchDeg)
+            } else {
+                target = SpaceLayout.middle(placements)
+            }
+            headPose?.recentre(yawDeg: target.yawDeg, pitchDeg: target.pitchDeg)
+            plog(String(format: "recentre: screen %@ at yaw %+.1f, pitch %+.1f, mode %@",
+                        lookedAt.map(String.init) ?? "middle", target.yawDeg, target.pitchDeg, store.s.trackingMode.rawValue))
         }
         state.recentred = true
-        plog("recentre")
+    }
+
+    /// The panel whose middle is nearest the direction [look], for a recentre between screens.
+    private func nearestPanel(to look: Quat, in panels: [PanelPlacement]) -> Int? {
+        guard !panels.isEmpty else { return nil }
+        let forward = look.rotate(SIMD3<Double>(0, 0, -1))
+        var best = 0
+        var bestDot = -Double.infinity
+        for (i, p) in panels.enumerated() {
+            let middle = p.turn.rotate(SIMD3<Double>(0, 0, -1))
+            let dot = forward.x * middle.x + forward.y * middle.y + forward.z * middle.z
+            if dot > bestDot { bestDot = dot; best = i }
+        }
+        return best
     }
 
     func adjust(_ a: SpaceAdjust) {
