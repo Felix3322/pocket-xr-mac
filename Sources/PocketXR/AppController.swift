@@ -1016,11 +1016,15 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     }
 
     /// Every control that turns Steady mode on or off comes here, and the choice is kept for the next start.
-    /// Taps on the glasses (GlassesTaps): two recentre; three switch the view, the Mac's nearest to the Deck's switch
-    /// between the Space and Steady mode: Steady mode on or off where the glasses have it, else Body Anchor and Smooth
-    /// Follow in turn.
+    /// Taps on the glasses (GlassesTaps): two recentre; three switch the view when `glassesTapsSwitchView` is on, the
+    /// Mac's nearest to the Deck's switch between the Space and Steady mode: Steady mode on or off where the glasses
+    /// have it, else Body Anchor and Smooth Follow in turn.
     private func glassesTapped(_ n: Int) {
         guard store.s.glassesTaps, headPose != nil else { return }
+        if n == 3 && !store.s.glassesTapsSwitchView {
+            plog("taps on the glasses: 3, switch view is off")
+            return
+        }
         plog("taps on the glasses: \(n), \(GlassesTaps.jobName(n))")
         if n == 2 {
             recentre()

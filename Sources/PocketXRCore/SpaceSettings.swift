@@ -249,9 +249,12 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// Quick pointer (PointerSpot): Pocket XR draws the pointer itself at each frame, instead of the one in the
     /// captured picture. Off by default: not yet tried with glasses.
     public var quickPointer = false
-    /// Taps on the glasses' frame (GlassesTaps): two recentre, three switch the view. Off by default: not yet tried
-    /// with real taps.
+    /// Taps on the glasses' frame (GlassesTaps): two recentre, three switch the view when [glassesTapsSwitchView] is on.
+    /// Off by default: not yet tried with real taps.
     public var glassesTaps = false
+    /// Three taps switch the view (Steady mode, or Body Anchor and Smooth Follow). Off by default: a double tap that
+    /// catches a third jolt must not change the view by accident.
+    public var glassesTapsSwitchView = false
     /// Tap sensitivity, percent (25 to 300): above 100 softer taps count, below only firmer ones.
     public var tapSensitivity = 100.0
 
@@ -453,6 +456,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         pointerFollowsHead = try c.decodeIfPresent(Bool.self, forKey: .pointerFollowsHead) ?? d.pointerFollowsHead
         quickPointer = try c.decodeIfPresent(Bool.self, forKey: .quickPointer) ?? d.quickPointer
         glassesTaps = try c.decodeIfPresent(Bool.self, forKey: .glassesTaps) ?? d.glassesTaps
+        glassesTapsSwitchView = try c.decodeIfPresent(Bool.self, forKey: .glassesTapsSwitchView) ?? d.glassesTapsSwitchView
         tapSensitivity = try c.decodeIfPresent(Double.self, forKey: .tapSensitivity) ?? d.tapSensitivity
         steadySixDof = try c.decodeIfPresent(Bool.self, forKey: .steadySixDof) ?? d.steadySixDof
         hidTracking = try c.decodeIfPresent(Bool.self, forKey: .hidTracking) ?? d.hidTracking

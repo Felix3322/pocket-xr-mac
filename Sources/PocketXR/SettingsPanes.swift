@@ -577,8 +577,15 @@ struct SettingsTrackingPane: View {
             SettingsDivider()
             SettingsToggleRow(
                 String(localized: "Taps on the glasses", comment: "Settings > Head tracking: taps on the glasses switch."),
-                note: String(localized: "Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.", comment: "Settings > Head tracking: what taps on the glasses do."),
+                note: String(localized: "Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.", comment: "Settings > Head tracking: what taps on the glasses do."),
                 isOn: $store.s.glassesTaps
+            )
+            SettingsDivider()
+            SettingsToggleRow(
+                String(localized: "Three taps switch view", comment: "Settings > Head tracking: three taps switch view switch."),
+                note: String(localized: "Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.", comment: "Settings > Head tracking: what three taps switch view does."),
+                isOn: $store.s.glassesTapsSwitchView,
+                enabled: store.s.glassesTaps
             )
             SettingsSliderRow(
                 String(localized: "Tap sensitivity", comment: "Settings > Head tracking: tap sensitivity slider."),
