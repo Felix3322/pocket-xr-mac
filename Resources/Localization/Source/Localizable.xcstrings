@@ -1221,6 +1221,23 @@
         }
       }
     },
+    "Calibration stopped: it needs the hand ray, and not Steady mode.": {
+      "comment": "Hand tracking: calibration stopped because it needs the hand ray and not Steady mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibration stopped: it needs the hand ray, and not Steady mode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibrage arrêté : il nécessite le rayon de la main, pas le mode Steady."
+          }
+        }
+      }
+    },
     "Calibration stopped: no pinch for 30 seconds.": {
       "comment": "Hand tracking: calibration timed out.",
       "localizations": {
@@ -1234,6 +1251,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Calibrage arrêté : aucun pincement pendant 30 secondes."
+          }
+        }
+      }
+    },
+    "Calibration stopped: the camera went away.": {
+      "comment": "Hand tracking: calibration stopped because the camera went away.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibration stopped: the camera went away."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calibrage arrêté : la caméra a disparu."
           }
         }
       }

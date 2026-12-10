@@ -101,8 +101,10 @@ final class HandsPrefs: ObservableObject {
         calibration = numbers.flatMap { HandCalibration(numbers: $0) }
         let storedResult: String? = defaults?.string(forKey: Self.resultKey)
         let storedLocale: String? = defaults?.string(forKey: Self.resultLocaleKey)
-        if let storedResult, storedLocale == Self.resultLanguage {
+        if let storedResult, storedLocale == nil || storedLocale == Self.resultLanguage {
+            // A result saved before the language was recorded is kept: it was made in this build's language.
             lastResult = storedResult
+            if storedLocale == nil { defaults?.set(Self.resultLanguage, forKey: Self.resultLocaleKey) }
         } else {
             lastResult = nil
             defaults?.removeObject(forKey: Self.resultKey)
@@ -374,7 +376,7 @@ final class HandTracking {
     private func cameraUnplugged() {
         guard running, camera != nil else { return }
         plog("hands: the camera went away")
-        endCalibration("Calibration stopped: the camera went away.")
+        endCalibration(String(localized: "Calibration stopped: the camera went away.", comment: "Hand tracking: calibration stopped because the camera went away."))
         closeCamera()
         if state.handsSeen != 0 { state.handsSeen = 0 }
         waitingSince = CACurrentMediaTime()
@@ -422,7 +424,7 @@ final class HandTracking {
             startAfresh()
         }
         if run != nil && (state.steady || look) {
-            endCalibration("Calibration stopped: it needs the hand ray, and not Steady mode.")
+            endCalibration(String(localized: "Calibration stopped: it needs the hand ray, and not Steady mode.", comment: "Hand tracking: calibration stopped because it needs the hand ray and not Steady mode."))
         }
         // A camera that faces the person: the air trackpad. The hand's place in the picture places the pointer.
         let air: Bool = camera.facing && !look

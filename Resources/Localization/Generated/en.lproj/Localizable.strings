@@ -140,8 +140,12 @@
 	<string>Calibration could not find the floating screen to show its dots on.</string>
 	<key>Calibration stopped.</key>
 	<string>Calibration stopped.</string>
+	<key>Calibration stopped: it needs the hand ray, and not Steady mode.</key>
+	<string>Calibration stopped: it needs the hand ray, and not Steady mode.</string>
 	<key>Calibration stopped: no pinch for 30 seconds.</key>
 	<string>Calibration stopped: no pinch for 30 seconds.</string>
+	<key>Calibration stopped: the camera went away.</key>
+	<string>Calibration stopped: the camera went away.</string>
 	<key>Camera</key>
 	<string>Camera</string>
 	<key>Cancel</key>

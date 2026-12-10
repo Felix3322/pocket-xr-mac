@@ -140,8 +140,12 @@
 	<string>Le calibrage n'a pas trouvé l'écran flottant pour y afficher les points.</string>
 	<key>Calibration stopped.</key>
 	<string>Calibrage arrêté.</string>
+	<key>Calibration stopped: it needs the hand ray, and not Steady mode.</key>
+	<string>Calibrage arrêté : il nécessite le rayon de la main, pas le mode Steady.</string>
 	<key>Calibration stopped: no pinch for 30 seconds.</key>
 	<string>Calibrage arrêté : aucun pincement pendant 30 secondes.</string>
+	<key>Calibration stopped: the camera went away.</key>
+	<string>Calibrage arrêté : la caméra a disparu.</string>
 	<key>Camera</key>
 	<string>Caméra</string>
 	<key>Cancel</key>
