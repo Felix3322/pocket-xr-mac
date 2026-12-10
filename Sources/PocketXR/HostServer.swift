@@ -338,7 +338,7 @@ final class HostServer: @unchecked Sendable {
         }
         if !HostPermissions.screenAllowed {
             plog("host \(index): launch refused: Pocket XR is not allowed to record the screen")
-            HostPermissions.show(because: "Your phone tried to show this Mac's screen.")
+            HostPermissions.show(because: String(localized: "Your phone tried to show this Mac's screen.", comment: "Phone permissions: the phone tried to stream this Mac."))
             return .failure(Refusal(text: HostPermissions.refusalText))
         }
         // 0.5.15: one of this Mac's own screens when the phone asks for it (Screen "Its own") or the Mac's setting does
