@@ -23,12 +23,30 @@ public struct HeadSample: Equatable, Sendable {
 /// Head orientation from gyro and accelerometer: a small complementary filter, ported as it is from Pocket XR for
 /// Steam Deck's fusion.py (tuned there on Mike's Aura, 11 and 12 November 2026).
 ///
-/// Head axes are x right, y up, z back. The Aura's sensor already uses them; the One family is x right, y down, z front
-/// (Pocket XR's AxisMap), so its y and z are negated.
+/// Head axes are x right, y up, z back. The Aura's sensor already uses them; the One family is x right, y down,
+/// z front (y and z negated); the Pro 2 is x left, y back, z up (x negated, y and z swapped).
 public final class HeadFusion: @unchecked Sendable {
+    /// The fixed sensor axes map the app knows.
     public enum Axes: Sendable {
-        case aura, one
-        var sign: SIMD3<Double> { self == .aura ? SIMD3(1, 1, 1) : SIMD3(1, -1, -1) }
+        case aura, one, viturePro2
+
+        /// The sensor's samples in head axes.
+        func apply(_ v: SIMD3<Double>) -> SIMD3<Double> {
+            switch self {
+            case .aura: return v
+            case .one: return SIMD3(v.x, -v.y, -v.z)
+            case .viturePro2: return SIMD3(-v.x, v.z, v.y)
+            }
+        }
+
+        /// "x right, y up, z back" for the layouts the app knows.
+        public var label: String {
+            switch self {
+            case .aura: return "x right, y up, z back"
+            case .one: return "x right, y down, z front"
+            case .viturePro2: return "x left, y back, z up"
+            }
+        }
     }
 
     static let kp = 1.0 // how hard tilt follows gravity, 1/s
@@ -49,7 +67,7 @@ public final class HeadFusion: @unchecked Sendable {
     static let nearVerticalDeg = 80.0
 
     private let lock = NSLock()
-    private let sign: SIMD3<Double>
+    private let axes: Axes
     private let restMax: Double
     private var q = Quat.identity // world from head
     private var ref = Quat.identity // the recentre
@@ -93,15 +111,15 @@ public final class HeadFusion: @unchecked Sendable {
     }
 
     public init(axes: Axes) {
-        sign = axes.sign
+        self.axes = axes
         restMax = axes == .aura ? Self.restMaxAura : Self.restMaxOther
     }
 
     /// One sample from the glasses, which arrived at [arrived] on the host's clock (seconds, the clock HeadPose's
     /// drawPose is called with).
     public func report(_ s: ImuSample, arrived: Double = ProcessInfo.processInfo.systemUptime) {
-        let g = s.gyro * sign
-        let a = s.accel * sign
+        let g = axes.apply(s.gyro)
+        let a = axes.apply(s.accel)
         lock.lock()
         var out: HeadSample?
         var to: ((HeadSample) -> Void)?

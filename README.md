@@ -175,15 +175,16 @@ screen in 3D, each level checked against where it should be for each eye):
 | XREAL 1S | A user's report (M4 Pro MacBook Pro, Nov 2026): works, three screens; head tracking not said | 3D showed everything in the middle until 0.5.9; not yet retried |
 | XREAL One, One Pro, One Pro+ | Written, not tried on a Mac | Written, not tried on a Mac |
 | XREAL Air | A user's report (MacBook Air): head tracking ran, and screens showed once Pocket XR found the display macOS names "Air" (0.5.3); Smooth Follow half screens fixed in 0.5.5 | From the glasses' own menu |
-| XREAL Air 2, Air 2 Pro, Air 2 Ultra, VITURE | Experimental switch in Settings, not tried on a Mac | From the glasses' own menu |
+| XREAL Air 2, Air 2 Pro, Air 2 Ultra, other VITURE models | Experimental switch in Settings, not tried on a Mac | From the glasses' own menu |
+| VITURE Pro 2 | Works on a Mac: 3D, and head tracking with the experimental USB HID switch | From the glasses' own menu |
 | VITURE Luma Ultra | A user's report ([#21](https://github.com/pocket-xr/pocket-xr-mac/issues/21), 0.5.11): two screens shown; head tracking not tried (the switch was off). Hand tracking worked with the USB camera setting, mirrored | From the glasses' own menu |
 | VITURE Pro XR, Pro, Luma, Luma Pro, Luma XR (first generation) | Experimental switch in Settings, their own protocol (0.5.16, from a Pro XR user on an M1 MacBook Air with no head tracking), untested on a Mac | From the glasses' own menu |
 | XBX A01, XBX A01+ | Experimental switch in Settings (the Air's stream on HID interface 1), untested | From the glasses' own menu |
 
-USB HID head tracking (the Air family, the XBX and VITURE) is off until **Head tracking for XREAL Air and VITURE
-(USB HID)** is turned on in Settings. macOS may also want Pocket XR allowed under Privacy & Security, **Input
-Monitoring**. If no head tracking comes, the glasses report (control panel) says why: the HID device it looked for,
-whether it opened, whether the start was taken, and Input Monitoring.
+USB HID head tracking for the XREAL Air family, the XBX and VITURE (including the Pro 2) is off until **Head tracking
+for XREAL Air and VITURE (USB HID)** is turned on in Settings. macOS may also want Pocket XR allowed under Privacy &
+Security, **Input Monitoring**. If no head tracking comes, the glasses report (control panel) says why: the HID device
+it looked for, whether it opened, whether the start was taken, and Input Monitoring.
 
 Settings on the glasses themselves, as on Android:
 

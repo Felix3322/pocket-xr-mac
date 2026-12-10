@@ -670,7 +670,7 @@ struct SettingsGlassesPane: View {
         SettingsCard("Experimental") {
             SettingsToggleRow(
                 "Head tracking for XREAL Air and VITURE (USB HID)",
-                note: "Untested on a Mac. macOS may ask you to allow Input Monitoring.",
+                note: "The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.",
                 isOn: $store.s.hidTracking
             )
         }
@@ -701,7 +701,11 @@ struct SettingsSupportCard: View {
                 SettingsChip("Not tried yet")
             }
             SettingsDivider()
-            SettingsRow("XREAL Air family and VITURE", note: "Head tracking with the experimental switch above. Untested on a Mac.") {
+            SettingsRow("VITURE Pro 2 XR", note: "Works on a Mac: 3D, and head tracking with the USB HID switch above.") {
+                SettingsChip("Works", lit: true)
+            }
+            SettingsDivider()
+            SettingsRow("XREAL Air family and other VITURE models", note: "Head tracking with the USB HID switch above. Untested on a Mac.") {
                 SettingsChip("Experimental")
             }
             SettingsDivider()

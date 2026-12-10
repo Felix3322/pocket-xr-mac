@@ -17,7 +17,9 @@ public enum GlassesOptics {
     public static let oneDiagonalDeg = 50.0
     public static let oneProDiagonalDeg = 57.0 // the One Pro and the One Pro+
     public static let airDiagonalDeg = 46.0
-    /// Glasses with no published figure known here (the 1S, VITURE, anything else): the One's, the nearest model
+    /// VITURE's published figure for the Pro 2, degrees.
+    public static let viturePro2DiagonalDeg = 50.0
+    /// Glasses with no published figure known here (the 1S, other VITURE, anything else): the One's, the nearest model
     /// the project has run on.
     public static let unknownDiagonalDeg = 50.0
 
@@ -47,6 +49,7 @@ public enum GlassesOptics {
         case .air:
             return airDiagonalDeg
         case .viture, .other:
+            if g.product == Glasses.viturePro2 { return viturePro2DiagonalDeg }
             return unknownDiagonalDeg
         }
     }
