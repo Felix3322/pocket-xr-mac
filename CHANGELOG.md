@@ -2,6 +2,21 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.23
+
+Details: [docs/release-notes-0.5.23.md](docs/release-notes-0.5.23.md). Four pull requests from outside contributors.
+
+- **French.** The UI is localised through String Catalogs (Resources/Localization/Source) compiled into committed
+  `.lproj` files, so the command line tools build still works. English and French, 626 strings. Locale-aware numbers
+  and dates. Checks in scripts/localize-check.sh (needs Xcode). From aaaldo (PR 37). See docs/LOCALIZATION.md.
+- **App icon** (Resources/AppIcon.icns, the logo from pocket-xr/pocket-xr docs/brand). From aaaldo (PR 38).
+- **Depth between windows** in 3D side by side, off by default (Settings, Picture). Reads only window positions and
+  order, no titles or contents. Ported from the Windows app by Felix3322 (PR 42).
+- **Head scroll in Steady mode** now spans the least to the greatest yaw, so it reaches every floating screen when
+  This Mac's screen is shown. From Felix3322 (PR 41).
+- Compiled on the Intel Air, the core checks pass (1775) and the app opens in English and French. Not yet tried with
+  glasses.
+
 ## 0.5.22
 
 Details: [docs/release-notes-0.5.22.md](docs/release-notes-0.5.22.md). From 90hex's report on 0.5.21 (XREAL 1S on a
