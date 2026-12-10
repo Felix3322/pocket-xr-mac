@@ -27,7 +27,12 @@ final class HandsPrefs: ObservableObject {
     static let cameraKey = "hands_camera"
     static let calibrationKey = "hands_calibration"
     static let resultKey = "hands_calibration_result"
+    static let resultLocaleKey = "hands_calibration_result_locale"
     static let reachKey = "hands_reach_centre"
+
+    private static var resultLanguage: String {
+        Bundle.main.preferredLocalizations.first ?? Locale.current.identifier
+    }
 
     private let defaults: UserDefaults?
 
@@ -52,8 +57,10 @@ final class HandsPrefs: ObservableObject {
         didSet {
             if let lastResult {
                 defaults?.set(lastResult, forKey: Self.resultKey)
+                defaults?.set(Self.resultLanguage, forKey: Self.resultLocaleKey)
             } else {
                 defaults?.removeObject(forKey: Self.resultKey)
+                defaults?.removeObject(forKey: Self.resultLocaleKey)
             }
         }
     }
@@ -92,7 +99,17 @@ final class HandsPrefs: ObservableObject {
         camera = HandCameraChoice(stored: defaults?.string(forKey: Self.cameraKey))
         let numbers: [Double]? = (defaults?.array(forKey: Self.calibrationKey) as? [NSNumber])?.map { $0.doubleValue }
         calibration = numbers.flatMap { HandCalibration(numbers: $0) }
-        lastResult = defaults?.string(forKey: Self.resultKey)
+        let storedResult: String? = defaults?.string(forKey: Self.resultKey)
+        let storedLocale: String? = defaults?.string(forKey: Self.resultLocaleKey)
+        if let storedResult, storedLocale == nil || storedLocale == Self.resultLanguage {
+            // A result saved before the language was recorded is kept: it was made in this build's language.
+            lastResult = storedResult
+            if storedLocale == nil { defaults?.set(Self.resultLanguage, forKey: Self.resultLocaleKey) }
+        } else {
+            lastResult = nil
+            defaults?.removeObject(forKey: Self.resultKey)
+            defaults?.removeObject(forKey: Self.resultLocaleKey)
+        }
         let reach: [Double]? = (defaults?.array(forKey: Self.reachKey) as? [NSNumber])?.map { $0.doubleValue }
         if let reach, reach.count == 2, reach.allSatisfy({ $0.isFinite }) {
             reachCentre = HandPoint(x: reach[0], y: reach[1])
@@ -120,15 +137,15 @@ final class HandTracking {
     static weak var current: HandTracking?
 
     enum Line {
-        static let looking = "Looking for the glasses' camera"
-        static let noCamera = "No camera found on these glasses"
-        static let lookingAny = "Looking for the camera"
-        static let noCameraAny = "No camera found"
-        static let notAllowed = "The camera is not allowed yet"
-        static let watching = "Watching for your hands"
-        static let dark = "The camera's picture is black. Is its lens covered, or the room dark?"
-        static let steady = "Hands do not aim in Steady mode"
-        static let noOpen = "The camera could not be opened"
+        static var looking: String { String(localized: "Looking for the glasses' camera", comment: "Hand tracking status: looking for the glasses' camera.") }
+        static var noCamera: String { String(localized: "No camera found on these glasses", comment: "Hand tracking status: no camera on the glasses.") }
+        static var lookingAny: String { String(localized: "Looking for the camera", comment: "Hand tracking status: looking for a camera.") }
+        static var noCameraAny: String { String(localized: "No camera found", comment: "Hand tracking status: no camera found.") }
+        static var notAllowed: String { String(localized: "The camera is not allowed yet", comment: "Hand tracking status: camera permission is missing.") }
+        static var watching: String { String(localized: "Watching for your hands", comment: "Hand tracking status: watching for hands.") }
+        static var dark: String { String(localized: "The camera's picture is black. Is its lens covered, or the room dark?", comment: "Hand tracking status: the camera picture is black.") }
+        static var steady: String { String(localized: "Hands do not aim in Steady mode", comment: "Hand tracking status: hands do not aim in Steady mode.") }
+        static var noOpen: String { String(localized: "The camera could not be opened", comment: "Hand tracking status: the camera could not be opened.") }
     }
 
     /// A camera is looked for every 3 seconds for up to 30, then hand tracking stops with the reason showing.
@@ -359,7 +376,7 @@ final class HandTracking {
     private func cameraUnplugged() {
         guard running, camera != nil else { return }
         plog("hands: the camera went away")
-        endCalibration("Calibration stopped: the camera went away.")
+        endCalibration(String(localized: "Calibration stopped: the camera went away.", comment: "Hand tracking: calibration stopped because the camera went away."))
         closeCamera()
         if state.handsSeen != 0 { state.handsSeen = 0 }
         waitingSince = CACurrentMediaTime()
@@ -407,7 +424,7 @@ final class HandTracking {
             startAfresh()
         }
         if run != nil && (state.steady || look) {
-            endCalibration("Calibration stopped: it needs the hand ray, and not Steady mode.")
+            endCalibration(String(localized: "Calibration stopped: it needs the hand ray, and not Steady mode.", comment: "Hand tracking: calibration stopped because it needs the hand ray and not Steady mode."))
         }
         // A camera that faces the person: the air trackpad. The hand's place in the picture places the pointer.
         let air: Bool = camera.facing && !look
@@ -448,7 +465,11 @@ final class HandTracking {
             // A black picture finds no hand however long it is watched: say so (the MacBook Air's own camera gave
             // one, light 0 of 255, on 16 Nov 2026, and "Watching for your hands" told the user nothing).
             let waiting: String = camera.dark ? Line.dark : Line.watching
-            setStatus(seen == 0 ? waiting : (seen == 1 ? "1 hand" : "2 hands"))
+            setStatus(seen == 0
+            ? waiting
+            : (seen == 1
+                ? String(localized: "1 hand", comment: "Hand tracking status: one hand seen.")
+                : String(localized: "2 hands", comment: "Hand tracking status: two hands seen.")))
         }
     }
 
@@ -501,11 +522,11 @@ final class HandTracking {
 
     /// Why the dots cannot be put up now, in words for the settings window; nil when they can.
     static func calibrationBlocker(store: SettingsStore, state: AppState) -> String? {
-        if !state.handsRunning { return "Start hands first." }
-        if state.steady { return "Hands do not aim in Steady mode, so there is nothing to calibrate." }
-        if store.s.handAim != .handRay { return "Look and pinch aims with your head and needs no calibration." }
-        if state.panels.isEmpty { return "It needs a floating screen to show its dots on." }
-        if state.handsSeen == 0 { return "Hold a hand up where the glasses can see it." }
+        if !state.handsRunning { return String(localized: "Start hands first.", comment: "Hand tracking: calibration needs hand tracking.") }
+        if state.steady { return String(localized: "Hands do not aim in Steady mode, so there is nothing to calibrate.", comment: "Hand tracking: calibration is not used in Steady mode.") }
+        if store.s.handAim != .handRay { return String(localized: "Look and pinch aims with your head and needs no calibration.", comment: "Hand tracking: look and pinch needs no calibration.") }
+        if state.panels.isEmpty { return String(localized: "It needs a floating screen to show its dots on.", comment: "Hand tracking: calibration needs a floating screen.") }
+        if state.handsSeen == 0 { return String(localized: "Hold a hand up where the glasses can see it.", comment: "Hand tracking: calibration needs a hand.") }
         return nil
     }
 
@@ -513,7 +534,7 @@ final class HandTracking {
         guard run == nil, let camera, !camera.facing, Self.calibrationBlocker(store: store, state: state) == nil else { return }
         let index: Int = min(max(state.pointerScreen ?? 0, 0), state.panels.count - 1)
         guard let screen = floatingScreen(index) else {
-            prefs.lastResult = "Calibration could not find the floating screen to show its dots on."
+            prefs.lastResult = String(localized: "Calibration could not find the floating screen to show its dots on.", comment: "Hand tracking: calibration could not find the screen.")
             return
         }
         plog("hands: calibration on screen \(index + 1)")
@@ -522,7 +543,7 @@ final class HandTracking {
         runScreen = index
         prefs.calibrating = true
         let window = HandCalibrationWindow(screen: screen) { [weak self] in
-            self?.endCalibration("Calibration stopped.")
+            self?.endCalibration(String(localized: "Calibration stopped.", comment: "Hand tracking: calibration stopped."))
         }
         window.show(step: 0)
         runWindow = window
@@ -550,15 +571,23 @@ final class HandTracking {
             return
         }
         let result: HandCalibrationRun.Result = current.result()
-        let off = String(format: "%.1f", result.rmsDeg)
+        let off = SettingsFormat.decimal(result.rmsDeg, fractionDigits: 1)
         plog("hands: calibration \(result.ok ? "kept" : "not kept"), \(off) degrees off, \(result.calibration.numbers.map { String(format: "%.3f", $0) }.joined(separator: " "))")
         if result.ok {
             prefs.calibration = result.calibration
             let day = DateFormatter()
-            day.dateFormat = "d MMM yyyy"
-            endCalibration("Calibrated on \(day.string(from: Date())): the five dots land within \(off) degrees.")
+            day.locale = .current
+            day.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
+            endCalibration(String.localizedStringWithFormat(
+                String(localized: "Calibrated on %1$@: the five dots land within %2$@ degrees.", comment: "Hand tracking: calibration succeeded."),
+                day.string(from: Date()),
+                off
+            ))
         } else {
-            endCalibration("Not kept: the five pinches were \(off) degrees off the dots. Try again, with your hand over each dot as you pinch.")
+            endCalibration(String.localizedStringWithFormat(
+                String(localized: "Not kept: the five pinches were %@ degrees off the dots. Try again, with your hand over each dot as you pinch.", comment: "Hand tracking: calibration did not keep."),
+                off
+            ))
         }
     }
 
@@ -579,7 +608,7 @@ final class HandTracking {
     private func armCalibrationTimer() {
         runTimer?.invalidate()
         let t = Timer(timeInterval: Self.calibrationIdleSeconds, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.endCalibration("Calibration stopped: no pinch for 30 seconds.") }
+            MainActor.assumeIsolated { self?.endCalibration(String(localized: "Calibration stopped: no pinch for 30 seconds.", comment: "Hand tracking: calibration timed out.")) }
         }
         RunLoop.main.add(t, forMode: .common)
         runTimer = t
@@ -687,7 +716,15 @@ enum HandsRender {
         withGlasses.glassesFound = true
         withGlasses.cameraName = "XREAL Aura Camera"
         withGlasses.calibration = HandCalibration(a: 1.04, b: 0.01, c: -2.1, d: -0.02, e: 0.97, f: 1.4)
-        withGlasses.lastResult = "Calibrated on 16 Nov 2026: the five dots land within 0.8 degrees."
+        let sampleDay = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 11, day: 16)) ?? Date()
+        let sampleDate = DateFormatter()
+        sampleDate.locale = .current
+        sampleDate.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
+        withGlasses.lastResult = String.localizedStringWithFormat(
+            String(localized: "Calibrated on %1$@: the five dots land within %2$@ degrees.", comment: "Hand tracking: calibration succeeded."),
+            sampleDate.string(from: sampleDay),
+            SettingsFormat.decimal(0.8, fractionDigits: 1)
+        )
         let first: URL = folder.appendingPathComponent("hands-settings.png")
         if write(section(store: store, state: state, prefs: withGlasses), scale: 2, to: first) { written.append(first) }
 

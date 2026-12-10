@@ -157,30 +157,30 @@ enum Moonlight {
         try? fm.createDirectory(at: work, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: work) }
 
-        say("Downloading Moonlight…")
+        say(String(localized: "Downloading Moonlight…", comment: "PC screens: downloading Moonlight."))
         let dmgURL = latestDmg() ?? URL(string: fallbackDmg)!
         plog("Moonlight: downloading \(dmgURL.absoluteString)")
         let dmg = work.appendingPathComponent("Moonlight.dmg")
-        guard download(dmgURL, to: dmg) else { return .failed("The download did not finish.") }
+        guard download(dmgURL, to: dmg) else { return .failed(String(localized: "The download did not finish.", comment: "PC screens: Moonlight download failed.")) }
 
-        say("Installing Moonlight…")
+        say(String(localized: "Installing Moonlight…", comment: "PC screens: installing Moonlight."))
         let mount = work.appendingPathComponent("mount")
         try? fm.createDirectory(at: mount, withIntermediateDirectories: true)
         let attach = tool("/usr/bin/hdiutil", ["attach", dmg.path, "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", mount.path])
         guard attach.code == 0 else {
             plog("Moonlight: hdiutil attach: \(attach.out)")
-            return .failed("The download could not be opened.")
+            return .failed(String(localized: "The download could not be opened.", comment: "PC screens: Moonlight download could not be opened."))
         }
         defer { _ = tool("/usr/bin/hdiutil", ["detach", mount.path, "-force"]) }
         let entries = (try? fm.contentsOfDirectory(atPath: mount.path)) ?? []
         guard let name = entries.first(where: { $0.hasSuffix(".app") && $0.lowercased().contains("moonlight") }) else {
-            return .failed("The download has no Moonlight in it.")
+            return .failed(String(localized: "The download has no Moonlight in it.", comment: "PC screens: Moonlight download has no app."))
         }
         let source = mount.appendingPathComponent(name)
         // What Gatekeeper says of it, as if it had been opened from a browser's download.
         let assess = tool("/usr/sbin/spctl", ["--assess", "--type", "execute", "-v", source.path])
         plog("Moonlight: spctl: \(assess.out.trimmingCharacters(in: .whitespacesAndNewlines))")
-        guard assess.code == 0 else { return .failed("macOS did not accept this copy of Moonlight.") }
+        guard assess.code == 0 else { return .failed(String(localized: "macOS did not accept this copy of Moonlight.", comment: "PC screens: Gatekeeper rejected Moonlight.")) }
 
         for folder in ["/Applications", fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path] {
             try? fm.createDirectory(atPath: folder, withIntermediateDirectories: true)
@@ -194,7 +194,7 @@ enum Moonlight {
             }
             plog("Moonlight: copying to \(folder): \(copy.out)")
         }
-        return .failed("Moonlight could not be copied into Applications.")
+        return .failed(String(localized: "Moonlight could not be copied into Applications.", comment: "PC screens: Moonlight could not be installed."))
     }
 
     /// The .dmg of Moonlight's latest release, from GitHub's API; nil when it cannot be read.
