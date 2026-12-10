@@ -1070,7 +1070,7 @@ struct SettingsHelpPane: View {
                 String(localized: "Send logs to Mike", comment: "Settings > Help: sends the log to the developer."),
                 note: String(localized: "Makes a zip of the log, with emails, Wi-Fi names and other addresses taken out, and opens an email.", comment: "Settings > Help: what Send logs does.")
             ) {
-                SettingsButton(String(localized: "Send logs", comment: "Settings > Help: sends the log."), symbol: "paperplane") { actions.target?.sendLogs() }
+                SettingsButton(String(localized: "Send logs to Mike", comment: "Settings > Help: sends the log."), symbol: "paperplane") { actions.target?.sendLogs() }
             }
         }
     }

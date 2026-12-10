@@ -814,8 +814,6 @@
 	<string>Voit vos mains par la caméra de vos lunettes.</string>
 	<key>Selected</key>
 	<string>Sélectionné</string>
-	<key>Send logs</key>
-	<string>Envoyer les journaux</string>
 	<key>Send logs to Mike</key>
 	<string>Envoyer les journaux à Mike</string>
 	<key>Set your reach</key>
@@ -936,8 +934,6 @@
 	<string>L'image de la caméra est noire. L'objectif est-il couvert, ou la pièce est-elle sombre ?</string>
 	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</key>
 	<string>Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux à Mike.</string>
-	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</key>
-	<string>Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux.</string>
 	<key>The controller is left to your games.</key>
 	<string>La manette reste à vos jeux.</string>
 	<key>The controller is off for Pocket XR.</key>

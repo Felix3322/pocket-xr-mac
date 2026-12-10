@@ -6950,23 +6950,6 @@
         }
       }
     },
-    "Send logs": {
-      "comment": "Settings > Help: sends the log to the developer.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Send logs"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Envoyer les journaux"
-          }
-        }
-      }
-    },
     "Send logs to Mike": {
       "comment": "Settings > Help: sends the log to the developer.",
       "localizations": {
@@ -7983,23 +7966,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux à Mike."
-          }
-        }
-      }
-    },
-    "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.": {
-      "comment": "Tour: menu body.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le panneau de contrôle sur l'écran de votre Mac réunit tout. Fermez-le et l'icône des lunettes dans la barre des menus le rouvre, avec Recentrer, Réglages, cette visite et Envoyer les journaux."
           }
         }
       }

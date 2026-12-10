@@ -814,8 +814,6 @@
 	<string>Sees your hands through the camera in your glasses.</string>
 	<key>Selected</key>
 	<string>Selected</string>
-	<key>Send logs</key>
-	<string>Send logs</string>
 	<key>Send logs to Mike</key>
 	<string>Send logs to Mike</string>
 	<key>Set your reach</key>
@@ -936,8 +934,6 @@
 	<string>The camera's picture is black. Is its lens covered, or the room dark?</string>
 	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</key>
 	<string>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs to Mike.</string>
-	<key>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</key>
-	<string>The control panel on your Mac's screen has everything in one place. Close it and the glasses icon in the menu bar opens it again, and holds Recentre, Settings, this tour and Send logs.</string>
 	<key>The controller is left to your games.</key>
 	<string>The controller is left to your games.</string>
 	<key>The controller is off for Pocket XR.</key>
