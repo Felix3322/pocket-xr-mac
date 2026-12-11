@@ -12,6 +12,25 @@ func settingsChecks() {
     check(s?.widthDeg == 55, "width read")
     check(s?.distance == 1.4, "distance defaults")
     check(s?.trackingMode == .bodyAnchor, "tracking mode defaults")
+    check(s?.followSpeed == 100, "an older file keeps the usual Smooth Follow speed")
+
+    check(SpaceSettings().followSpeed == 100, "Smooth Follow runs at its usual speed by default")
+    check(SpaceSettings.followSpeedRange == 1.0...100.0, "Smooth Follow speed runs from 1% to 100%")
+    var follow = SpaceSettings()
+    follow.followSpeed = 0
+    check(follow.clamped.followSpeed == 1, "a speed below 1% is brought to 1%")
+    follow.followSpeed = 1
+    check(follow.clamped.followSpeed == 1, "the slowest speed, 1%, is kept")
+    follow.followSpeed = 150
+    check(follow.clamped.followSpeed == 100, "a speed above 100% is brought to 100%")
+    follow.followSpeed = 40
+    check(follow.clamped.followSpeed == 40, "a speed in range is kept")
+    follow.followSpeed = .nan
+    check(follow.clamped.followSpeed == 100, "a speed that is not a number is the usual speed")
+    follow.followSpeed = 30
+    let followJSON = (try? JSONEncoder().encode(follow)) ?? Data()
+    check(String(decoding: followJSON, as: UTF8.self).contains("\"followSpeed\""), "the Smooth Follow speed is saved under its own key")
+    check((try? JSONDecoder().decode(SpaceSettings.self, from: followJSON))?.followSpeed == 30, "a round trip keeps the Smooth Follow speed")
 
     var wild = SpaceSettings()
     wild.screens = 9

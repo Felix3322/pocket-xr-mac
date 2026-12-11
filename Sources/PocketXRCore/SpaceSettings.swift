@@ -236,6 +236,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     // Head tracking
     public var headTracking = true
     public var trackingMode = TrackingMode.bodyAnchor
+    /// Smooth Follow's speed, percent: how fast the screens come back in front of the head. 100 is the usual
+    /// speed; 1 is a hundred times slower. No effect in Body Anchor.
+    public var followSpeed = 100.0
     /// Recentre with the head more than 15 degrees up or down puts the screens where you look.
     public var recentreFollowsTilt = true
     public var drawSmoothing = true
@@ -301,6 +304,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public static let steadyZoomRange = 0.4...1.6
     public static let steadyGapRange = 0.0...3.0
     public static let offsetPitchRange = -40.0...40.0
+    public static let followSpeedRange = 1.0...100.0
 
     /// The virtual displays' size: 1920x1080, or 1440x810 (the same 16:9 shape) with Readability on.
     public static let normalScreenSize = (width: 1920, height: 1080)
@@ -417,6 +421,9 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         if s.pinnedApps.count > Self.maxPinnedApps { s.pinnedApps = Array(s.pinnedApps.prefix(Self.maxPinnedApps)) }
         s.tapSensitivity = s.tapSensitivity.isNaN ? 100
             : min(max(s.tapSensitivity, GlassesTaps.sensitivityRange.lowerBound), GlassesTaps.sensitivityRange.upperBound)
+        s.followSpeed = s.followSpeed.isFinite
+            ? min(max(s.followSpeed, Self.followSpeedRange.lowerBound), Self.followSpeedRange.upperBound)
+            : 100
         if !Self.textScales.contains(s.textScale) {
             s.textScale = Self.textScales.min { abs($0 - s.textScale) < abs($1 - s.textScale) } ?? 100
         }
@@ -445,6 +452,7 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         brightness = try c.decodeIfPresent(Double.self, forKey: .brightness) ?? d.brightness
         headTracking = try c.decodeIfPresent(Bool.self, forKey: .headTracking) ?? d.headTracking
         trackingMode = try c.decodeIfPresent(TrackingMode.self, forKey: .trackingMode) ?? d.trackingMode
+        followSpeed = try c.decodeIfPresent(Double.self, forKey: .followSpeed) ?? d.followSpeed
         recentreFollowsTilt = try c.decodeIfPresent(Bool.self, forKey: .recentreFollowsTilt) ?? d.recentreFollowsTilt
         drawSmoothing = try c.decodeIfPresent(Bool.self, forKey: .drawSmoothing) ?? d.drawSmoothing
         stillLock = try c.decodeIfPresent(Bool.self, forKey: .stillLock) ?? d.stillLock
