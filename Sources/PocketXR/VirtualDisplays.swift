@@ -25,6 +25,11 @@ final class VirtualDisplays {
     }
 
     private(set) var screens = [Screen]()
+    /// When the displays were made, and an arrangement waiting until they can be placed (see [arrange]).
+    private let madeAt = ProcessInfo.processInfo.systemUptime
+    private var arrangeLater: DispatchWorkItem?
+    /// How long new displays are left before they are arranged.
+    private static let settleS = 3.0
     private let queue = DispatchQueue(label: "Pocket XR virtual displays")
 
     /// Makes [count] displays of [width]x[height]. Logs and returns fewer if macOS refuses.
@@ -97,6 +102,25 @@ final class VirtualDisplays {
     /// corner with the far end, out of the pointer's way. Does nothing when the displays are already there.
     func arrange(glasses: CGDirectDisplayID?, panels: [PanelPlacement]) {
         guard !screens.isEmpty else { return }
+        // 0.5.24 (Mike, 11 Dec 2026: 5-6 blinks on a plug-in): arranged in their first moments, macOS had not placed
+        // the new displays yet. They came out overlapping (1440,-1 and 1439,-2), often without the glasses, and a
+        // second pass a few seconds later was always needed: one display change (a blink) more. The latest
+        // arrangement asked in that time is done once, when they have settled.
+        arrangeLater?.cancel()
+        arrangeLater = nil
+        let wait = madeAt + Self.settleS - ProcessInfo.processInfo.systemUptime
+        if wait > 0 {
+            let work = DispatchWorkItem { [weak self] in
+                guard let self else { return }
+                self.arrangeLater = nil
+                // The glasses' display as it is then: it can have changed (a 3D switch re-plugs it).
+                let now = MainActor.assumeIsolated { NSScreen.glasses?.displayID }
+                self.arrange(glasses: now ?? glasses, panels: panels)
+            }
+            arrangeLater = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait, execute: work)
+            return
+        }
         // The Mac's own screen is the anchor, found by what it is and not by "the main display": macOS made a
         // virtual display the main one (16 Nov 2026), the row was then laid out from itself, and the laptop's screen
         // ended up touching nothing, where the pointer could not reach it.
