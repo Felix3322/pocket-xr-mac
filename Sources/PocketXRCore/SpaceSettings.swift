@@ -260,6 +260,11 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     public var glassesTapsSwitchView = false
     /// Tap sensitivity, percent (25 to 300): above 100 softer taps count, below only firmer ones.
     public var tapSensitivity = 100.0
+    /// Motion sensor tuning by glasses model (`Glasses.key`, such as "35CA:1301"): a custom axis map and sensitivity.
+    public var imuTunings = [String: ImuTuning]()
+    /// Show the sensor axes and yaw sensitivity in Settings, Head tracking. Off by default; the values are kept when
+    /// hidden.
+    public var imuSettingsShown = false
 
     // Steady mode
     /// Steady mode uses the glasses' Spatial Anchor (6DoF) where they have it.
@@ -402,6 +407,21 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
             + "\(deg(new.widthDeg)) degrees, screen moves \(moved(old)) -> \(moved(new)), display \(size(old)) -> \(size(new))"
     }
 
+    /// The motion sensor tuning for the glasses model [key] (`Glasses.key`), or its defaults.
+    public func imuTuning(for key: String) -> ImuTuning { imuTunings[key] ?? ImuTuning() }
+
+    /// Sets the motion sensor tuning for [key], clamped. A tuning equal to the defaults is not kept, so the file stays
+    /// small and a reset really forgets the old values.
+    public mutating func setImuTuning(_ tuning: ImuTuning, for key: String) {
+        guard !key.isEmpty else { return }
+        let c = tuning.clamped
+        if c == ImuTuning() {
+            imuTunings.removeValue(forKey: key)
+        } else {
+            imuTunings[key] = c
+        }
+    }
+
     /// Every value brought inside its range (a hand-edited or older file).
     public var clamped: SpaceSettings {
         var s = self
@@ -427,6 +447,11 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         s.followSpeed = s.followSpeed.isFinite
             ? min(max(s.followSpeed, Self.followSpeedRange.lowerBound), Self.followSpeedRange.upperBound)
             : 100
+        s.imuTunings = s.imuTunings.reduce(into: [String: ImuTuning]()) { out, pair in
+            guard !pair.key.isEmpty else { return }
+            let t = pair.value.clamped
+            if t != ImuTuning() { out[pair.key] = t }
+        }
         if !Self.textScales.contains(s.textScale) {
             s.textScale = Self.textScales.min { abs($0 - s.textScale) < abs($1 - s.textScale) } ?? 100
         }
@@ -466,6 +491,8 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         glassesTaps = try c.decodeIfPresent(Bool.self, forKey: .glassesTaps) ?? d.glassesTaps
         glassesTapsSwitchView = try c.decodeIfPresent(Bool.self, forKey: .glassesTapsSwitchView) ?? d.glassesTapsSwitchView
         tapSensitivity = try c.decodeIfPresent(Double.self, forKey: .tapSensitivity) ?? d.tapSensitivity
+        imuTunings = (try? c.decode([String: ImuTuning].self, forKey: .imuTunings)) ?? d.imuTunings
+        imuSettingsShown = try c.decodeIfPresent(Bool.self, forKey: .imuSettingsShown) ?? d.imuSettingsShown
         steadySixDof = try c.decodeIfPresent(Bool.self, forKey: .steadySixDof) ?? d.steadySixDof
         hidTracking = try c.decodeIfPresent(Bool.self, forKey: .hidTracking) ?? d.hidTracking
         shortcuts = try c.decodeIfPresent(Bool.self, forKey: .shortcuts) ?? d.shortcuts

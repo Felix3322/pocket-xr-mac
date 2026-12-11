@@ -62,6 +62,8 @@
 	<string>Un téléphone s'associe à l'écran PC %@ de ce Mac.</string>
 	<key>A pinch still clicks where the pointer is, and the palm gestures still work.</key>
 	<string>Un pincement clique toujours là où se trouve le pointeur, et les gestes de paume fonctionnent toujours.</string>
+	<key>A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation.</key>
+	<string>Un seul changement de signe donnerait une image en miroir : le gyroscope et la gravité ne seraient plus d'accord. Pocket XR inverse un signe de plus avec lui pour garder une vraie rotation.</string>
 	<key>Accessibility</key>
 	<string>Accessibilité</string>
 	<key>Accessibility: allowed</key>
@@ -108,6 +110,10 @@
 	<string>Comme dans un miroir. Le cadre représente tout l'écran : gardez votre main à l'intérieur. Le point est l'endroit de votre main qui déplace le pointeur.</string>
 	<key>Back</key>
 	<string>Retour</string>
+	<key>Back axis (Z)</key>
+	<string>Axe arrière (Z)</string>
+	<key>Back to 100% for yaw sensitivity.</key>
+	<string>Retour à 100 % pour la sensibilité au lacet.</string>
 	<key>Back to setup</key>
 	<string>Retour à la configuration</string>
 	<key>Battery %@</key>
@@ -166,6 +172,8 @@
 	<string>Redémarre Pocket XR</string>
 	<key>Changing the glasses' settings…</key>
 	<string>Modification des réglages des lunettes…</string>
+	<key>Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.</key>
+	<string>Choisir un axe déjà utilisé par une autre ligne échange les deux, pour que chaque axe de l'application garde son propre axe du capteur.</string>
 	<key>Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.</key>
 	<string>Cliquez sur Annuler avec le pavé tactile. La fenêtre s'arrête aussi d'elle-même après 30 secondes sans pincement.</string>
 	<key>Click Yes on %@ to let this Mac in.</key>
@@ -196,6 +204,8 @@
 	<string>Croix directionnelle haut et bas : plus loin et plus près. Gauche et droite : moins de courbure et plus de courbure.</string>
 	<key>D-pad up, down</key>
 	<string>Croix : haut / bas</string>
+	<key>Default sensitivity</key>
+	<string>Sensibilité par défaut</string>
 	<key>Delete %@</key>
 	<string>Supprimer %@</string>
 	<key>Depth between windows</key>
@@ -386,6 +396,8 @@
 	<string>Il faut un écran flottant pour y afficher les points.</string>
 	<key>Keep your head still for two seconds so Pocket XR can learn the glasses' drift.</key>
 	<string>Gardez la tête immobile deux secondes pour que Pocket XR apprenne la dérive des lunettes.</string>
+	<key>Kept for this model (%@). Other glasses keep their own.</key>
+	<string>Conservés pour ce modèle (%@). Les autres lunettes gardent les leurs.</string>
 	<key>Keyboard shortcuts</key>
 	<string>Raccourcis clavier</string>
 	<key>Keyboard shortcuts are switched off, under Shortcuts.</key>
@@ -476,6 +488,8 @@
 	<string>Moonlight n'a pas été installé</string>
 	<key>More curve</key>
 	<string>Plus de courbure</string>
+	<key>Motion sensor</key>
+	<string>Capteur de mouvement</string>
 	<key>Move and resize with the pointer</key>
 	<string>Déplacer et redimensionner avec le pointeur</string>
 	<key>Move the pointer off the %@ edge of this screen to reach your floating screen, or click it here.</key>
@@ -564,6 +578,8 @@
 	<string>Désactivé : trois taps ne font rien ; utilisez le menu ou le raccourci. Activé : trois taps font basculer le mode Steady là où les lunettes le proposent, sinon Ancrage au corps et Suivi fluide.</string>
 	<key>On</key>
 	<string>Activé</string>
+	<key>On: %@. Off: choose which sensor axis each app axis reads.</key>
+	<string>Activé : %@. Désactivé : choisissez l'axe du capteur que lit chaque axe de l'application.</string>
 	<key>On: your phone can show this Mac's screens</key>
 	<string>Activé : votre téléphone peut afficher les écrans de ce Mac</string>
 	<key>One more screen, to the left of the others, showing your Mac's own screen as it is, so you can read it in the glasses without moving apps over. Takes effect at once. Not yet tried with glasses.</key>
@@ -656,6 +672,8 @@
 	<string>Branchez vos lunettes</string>
 	<key>Plug in your glasses first</key>
 	<string>Branchez d'abord vos lunettes</string>
+	<key>Plug in your glasses to set their motion sensor.</key>
+	<string>Branchez vos lunettes pour régler leur capteur de mouvement.</string>
 	<key>Plug in your glasses.</key>
 	<string>Branchez vos lunettes.</string>
 	<key>Pocket XR captures its own virtual screens to draw them in your glasses. Nothing leaves your Mac.</key>
@@ -748,6 +766,8 @@
 	<string>Tout réinitialiser</string>
 	<key>Reset reach</key>
 	<string>Réinitialiser la portée</string>
+	<key>Reset to default sensitivity</key>
+	<string>Réinitialiser à la sensibilité par défaut</string>
 	<key>Reset to defaults</key>
 	<string>Réinitialiser les réglages</string>
 	<key>Reset…</key>
@@ -760,6 +780,8 @@
 	<string>Restaurer les réglages depuis un fichier</string>
 	<key>Restore…</key>
 	<string>Restaurer…</string>
+	<key>Right axis (X)</key>
+	<string>Axe droit (X)</string>
 	<key>Right bumper</key>
 	<string>Bouton RB</string>
 	<key>Right bumper: pointer to the next screen. Left bumper: pointer to the previous screen.</key>
@@ -834,6 +856,8 @@
 	<string>Définie : le cadre est centré là où vous avez pincé.</string>
 	<key>Settings</key>
 	<string>Réglages</string>
+	<key>Settings for</key>
+	<string>Réglages pour</string>
 	<key>Settings link open</key>
 	<string>Liaison des réglages ouverte</string>
 	<key>Settings lists every shortcut.</key>
@@ -854,6 +878,8 @@
 	<string>Afficher un autre ordinateur dans ces lunettes</string>
 	<key>Show in Finder</key>
 	<string>Afficher dans le Finder</string>
+	<key>Show sensor settings</key>
+	<string>Afficher les réglages du capteur</string>
 	<key>Show this Mac on your phone</key>
 	<string>Afficher ce Mac sur votre téléphone</string>
 	<key>Side by side</key>
@@ -910,6 +936,8 @@
 	<string>Le mode Steady est activé : les lunettes affichent vos écrans en rangée sur une image plate. Taille et Écart entre les écrans modifient cette rangée. Distance, Courbure et Disposition reviennent quand le mode Steady est désactivé.</string>
 	<key>Steady mode needs glasses that can hold the picture themselves. None are plugged in.</key>
 	<string>Le mode Steady nécessite des lunettes capables de maintenir l'image elles-mêmes. Aucunes ne sont branchées.</string>
+	<key>Steady mode uses the glasses' own tracking; these settings do not change it.</key>
+	<string>Le mode Steady utilise le suivi propre des lunettes ; ces réglages ne le modifient pas.</string>
 	<key>Steady mode: the glasses hold the picture. − and + change its size.</key>
 	<string>Mode Steady : les lunettes maintiennent l'image. − et + modifient sa taille.</string>
 	<key>Step %1$lld of %2$lld</key>
@@ -1058,6 +1086,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Activez Pocket XR dans chaque liste. Si macOS le demande aussi, choisissez Ouvrir Réglages Système. macOS ne laisse Pocket XR enregistrer l'écran qu'après sa réouverture : une fois l'Enregistrement de l'écran activé, choisissez Rouvrir Pocket XR.</string>
 	<key>Turn it on and off from the keyboard</key>
 	<string>L'activer et le désactiver au clavier</string>
+	<key>Turn off to hide the axes and sensitivity; the values are kept.</key>
+	<string>Désactivez pour masquer les axes et la sensibilité ; les valeurs sont conservées.</string>
 	<key>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</key>
 	<string>Tournez un peu la tête au-delà de l'écran devant vous et la rangée glisse dans ce sens. Fonctionne en Suivi fluide et en mode Steady, pas en Ancrage au corps, où les écrans restent déjà en place.</string>
 	<key>Two minutes: setup, your screens, Recentre, 3D and Steady mode</key>
@@ -1078,6 +1108,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Débranchez les lunettes et les écrans flottants disparaissent d'eux-mêmes. Vos fenêtres reviennent sur l'écran de votre Mac.</string>
 	<key>Untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
 	<string>Non testé sur un Mac. macOS peut vous demander d'autoriser la Surveillance de l'entrée.</string>
+	<key>Up axis (Y)</key>
+	<string>Axe haut (Y)</string>
 	<key>Use</key>
 	<string>Utiliser</string>
 	<key>Use %@ again</key>
@@ -1088,6 +1120,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Utilisez-la pour déplacer et redimensionner vos écrans</string>
 	<key>Use the usual keys for all</key>
 	<string>Rétablir les touches habituelles pour tout</string>
+	<key>Use this model's axes</key>
+	<string>Utiliser les axes de ce modèle</string>
 	<key>Uses the glasses' Spatial Anchor where they have it, so the picture also stays put when you lean or move.</key>
 	<string>Utilise le Spatial Anchor des lunettes quand elles en disposent, pour que l'image reste aussi en place quand vous vous penchez ou bougez.</string>
 	<key>Version</key>
@@ -1152,6 +1186,10 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Lacet</string>
 	<key>Yaw %1$@, pitch %2$@, roll %3$@</key>
 	<string>Lacet %1$@, tangage %2$@, roulis %3$@</string>
+	<key>Yaw sensitivity</key>
+	<string>Sensibilité lacet</string>
+	<key>Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre.</key>
+	<string>La sensibilité au lacet règle l'amplitude de la vue pour un mouvement de tête à gauche ou à droite. Le tangage et le roulis restent à 100 % pour que la gravité garde la vue d'aplomb. Changer les axes redémarre le suivi de la tête, la vue peut donc se recentrer.</string>
 	<key>You can install it yourself from moonlight-stream.org.</key>
 	<string>Vous pouvez l'installer vous-même depuis moonlight-stream.org.</string>
 	<key>You're set</key>
@@ -1268,6 +1306,12 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Branchez vos lunettes.</string>
 	<key>waiting for its display</key>
 	<string>en attente de son écran</string>
+	<key>x left, y back, z up</key>
+	<string>x à gauche, y vers l'arrière, z vers le haut</string>
+	<key>x right, y down, z front</key>
+	<string>x à droite, y vers le bas, z vers l'avant</string>
+	<key>x right, y up, z back</key>
+	<string>x à droite, y vers le haut, z vers l'arrière</string>
 	<key>• Accessibility, for your phone's mouse and keys: %@</key>
 	<string>• Accessibilité, pour la souris et le clavier de votre téléphone : %@</string>
 	<key>• Screen &amp; System Audio Recording, for the picture and sound: %@</key>

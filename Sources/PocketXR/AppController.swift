@@ -335,6 +335,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         glasses = g
         state.glassesName = g?.name
         state.glassesFamily = g?.family
+        state.glassesKey = g?.key
+        state.glassesAxes = g?.axes ?? .aura
         let fovY = GlassesOptics.fovYDeg(glasses: g)
         state.glassesFovYDeg = fovY
         // Readability on from other glasses (or from before 0.5.18): its width follows these ones.
@@ -423,7 +425,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 : "head tracking: none on the Mac for \(g.name); the screens are shown flat")
             return
         }
-        let f = HeadFusion(axes: g.axes)
+        let tuning = store.s.imuTuning(for: g.key)
+        plog("head tracking: \(g.name) (\(g.key)), \(tuning.logLine)")
+        let f = HeadFusion(axes: tuning.axes ?? g.axes, gain: tuning.gains)
         fusion = f
         headPose = HeadPose(fusion: f)
         if let a = placements.map(\.yawDeg).min(), let b = placements.map(\.yawDeg).max() { headPose?.setScrollRange(lowDeg: a, highDeg: b) }
@@ -629,10 +633,31 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             plog("taps on the glasses: \(new.glassesTaps ? "on" : "off")")
             taps.enabled = new.glassesTaps
         }
-        if old.hidTracking != new.hidTracking, let g = glasses, !g.networkImu {
+        if let g = glasses {
+            let oldTuning = old.imuTuning(for: g.key)
+            let newTuning = new.imuTuning(for: g.key)
+            let axesChanged = oldTuning.axes != newTuning.axes
+            let gainsChanged = oldTuning.gains != newTuning.gains
+            let hidChanged = old.hidTracking != new.hidTracking && !g.networkImu
+            if axesChanged {
+                plog("head tracking axes for \(g.name) (\(g.key)): \(newTuning.axes?.detail ?? "automatic, \(g.axes.label)")")
+            }
+            if gainsChanged {
+                plog("head tracking yaw sensitivity for \(g.name) (\(g.key)): \(newTuning.text)")
+            }
+            if hidChanged {
+                plog("head tracking over USB HID: \(new.hidTracking ? "on" : "off")")
+            }
+            if axesChanged || hidChanged {
+                // A new axis map needs a fresh fusion: its bias was learnt in the old head axes.
+                stopTracking()
+                startTracking(g)
+            } else {
+                // The gain reaches the output at once; the bias stays as it is.
+                if gainsChanged { fusion?.setRateGain(newTuning.gains) }
+            }
+        } else if old.hidTracking != new.hidTracking {
             plog("head tracking over USB HID: \(new.hidTracking ? "on" : "off")")
-            stopTracking()
-            startTracking(g)
         }
         updateMenu()
     }
@@ -1259,7 +1284,8 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         let text = GlassesReport.text(
             appVersion: state.version, system: ProcessInfo.processInfo.operatingSystemVersionString, glasses: glasses,
             usb: usb, links: GlassesNet.routes().map(\.description), displays: shown,
-            state: settings == nil ? nil : settingsState, trackingLine: tracking)
+            state: settings == nil ? nil : settingsState, trackingLine: tracking,
+            tuning: glasses.map { store.s.imuTuning(for: $0.key) })
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
         let folder = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser

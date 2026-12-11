@@ -524,7 +524,9 @@ struct SettingsTrackingPane: View {
         SettingsPaneScaffold(.tracking) {
             mainCard.settingsArrive(1)
             SettingsTrackingLive(state: state).settingsArrive(2)
-            advancedCard.settingsArrive(3)
+            // Tall card after the live readings: keep its ideal height so its rows do not compress.
+            SettingsMotionSensorCard(store: store, state: state).fixedSize(horizontal: false, vertical: true).settingsArrive(3)
+            advancedCard.settingsArrive(4)
         }
     }
 
@@ -827,6 +829,139 @@ struct SettingsGlassesPane: View {
             }
         }
     }
+}
+
+/// Motion sensor tuning for the glasses plugged in: a custom axis map and the gyro sensitivity. Kept per model, so
+/// another pair keeps its own.
+struct SettingsMotionSensorCard: View {
+    @ObservedObject var store: SettingsStore
+    @ObservedObject var state: AppState
+
+    var body: some View {
+        if let key = state.glassesKey {
+            card(key: key)
+        } else {
+            SettingsCard(String(localized: "Motion sensor", comment: "Settings > Head tracking: motion sensor card title.")) {
+                SettingsNote(String(localized: "Plug in your glasses to set their motion sensor.", comment: "Settings > Head tracking: motion sensor needs glasses."))
+            }
+        }
+    }
+
+    private func card(key: String) -> some View {
+        SettingsCard(String(localized: "Motion sensor", comment: "Settings > Head tracking: motion sensor card title.")) {
+            SettingsRow(
+                String(localized: "Settings for", comment: "Settings > Head tracking: which model the motion sensor settings are for."),
+                note: String(localized: "Kept for this model (\(key)). Other glasses keep their own.", comment: "Settings > Head tracking: motion sensor settings are kept per model.")
+            ) {
+                SettingsChip(state.glassesName ?? String(localized: "Glasses", comment: "Settings > Head tracking: fallback name for the glasses."), lit: true)
+            }
+            SettingsDivider()
+            SettingsToggleRow(
+                String(localized: "Show sensor settings", comment: "Settings > Head tracking: shows the axes and sensitivity."),
+                note: String(localized: "Turn off to hide the axes and sensitivity; the values are kept.", comment: "Settings > Head tracking: what hiding the sensor settings does."),
+                isOn: $store.s.imuSettingsShown
+            )
+            if store.s.imuSettingsShown {
+                SettingsDivider()
+                SettingsToggleRow(
+                    String(localized: "Use this model's axes", comment: "Settings > Head tracking: use the model's automatic axes."),
+                    note: String(localized: "On: \(axesLabel(state.glassesAxes)). Off: choose which sensor axis each app axis reads.", comment: "Settings > Head tracking: what the axes switch does."),
+                    isOn: automatic
+                )
+                if tuning.wrappedValue.axes != nil {
+                    SettingsDivider()
+                    axisRow(.x)
+                    SettingsDivider()
+                    axisRow(.y)
+                    SettingsDivider()
+                    axisRow(.z)
+                    SettingsNote(String(localized: "Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.", comment: "Settings > Head tracking: choosing an axis swaps with the row that had it."))
+                    SettingsNote(String(localized: "A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation.", comment: "Settings > Head tracking: a sign change flips a second one to keep a rotation."))
+                }
+                SettingsDivider()
+                SettingsSliderRow(
+                    String(localized: "Yaw sensitivity", comment: "Settings > Head tracking: sensitivity for yaw."),
+                    value: tuning.yawSensitivity,
+                    range: ImuTuning.yawSensitivityRange,
+                    step: 5,
+                    valueText: percent(tuning.wrappedValue.yawSensitivity)
+                )
+                SettingsNote(String(localized: "Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre.", comment: "Settings > Head tracking: what yaw sensitivity does."))
+                SettingsDivider()
+                SettingsRow(
+                    String(localized: "Default sensitivity", comment: "Settings > Head tracking: default sensitivity row."),
+                    note: String(localized: "Back to 100% for yaw sensitivity.", comment: "Settings > Head tracking: what resetting the sensitivity does.")
+                ) {
+                    SettingsButton(String(localized: "Reset to default sensitivity", comment: "Settings > Head tracking: resets the sensitivity.")) {
+                        var t = tuning.wrappedValue
+                        t.yawSensitivity = 100
+                        tuning.wrappedValue = t
+                    }
+                }
+            }
+            if state.steady {
+                SettingsNote(String(localized: "Steady mode uses the glasses' own tracking; these settings do not change it.", comment: "Settings > Head tracking: motion sensor settings do not apply in Steady mode."))
+            }
+        }
+    }
+
+    private func axisRow(_ app: ImuAxisMap.AppAxis) -> some View {
+        let title = axisTitle(app)
+        return SettingsStackedRow(title) {
+            SettingsSegmented(selection: source(app), values: ImuAxisMap.Source.all, label: title) { source in
+                source.label
+            }
+        }
+    }
+
+    private func axisTitle(_ app: ImuAxisMap.AppAxis) -> String {
+        switch app {
+        case .x: return String(localized: "Right axis (X)", comment: "Settings > Head tracking: the app's right axis, X.")
+        case .y: return String(localized: "Up axis (Y)", comment: "Settings > Head tracking: the app's up axis, Y.")
+        case .z: return String(localized: "Back axis (Z)", comment: "Settings > Head tracking: the app's back axis, Z.")
+        }
+    }
+
+    private func axesLabel(_ axes: ImuAxisMap) -> String {
+        if axes == .aura { return String(localized: "x right, y up, z back", comment: "Settings > Head tracking: the Aura's sensor axes.") }
+        if axes == .one { return String(localized: "x right, y down, z front", comment: "Settings > Head tracking: the One family's sensor axes.") }
+        if axes == .viturePro2 { return String(localized: "x left, y back, z up", comment: "Settings > Head tracking: the VITURE Pro 2's sensor axes.") }
+        return axes.label
+    }
+
+    private var tuning: Binding<ImuTuning> {
+        let key = state.glassesKey ?? ""
+        return Binding(
+            get: { store.s.imuTuning(for: key) },
+            set: { store.s.setImuTuning($0, for: key) }
+        )
+    }
+
+    private var automatic: Binding<Bool> {
+        Binding(
+            get: { tuning.wrappedValue.axes == nil },
+            set: { automatic in
+                var t = tuning.wrappedValue
+                t.axes = automatic ? nil : (t.axes ?? state.glassesAxes)
+                tuning.wrappedValue = t
+            }
+        )
+    }
+
+    private func source(_ app: ImuAxisMap.AppAxis) -> Binding<ImuAxisMap.Source> {
+        Binding(
+            get: { (tuning.wrappedValue.axes ?? state.glassesAxes)[app] },
+            set: { source in
+                var axes = tuning.wrappedValue.axes ?? state.glassesAxes
+                axes.set(source, for: app)
+                var t = tuning.wrappedValue
+                t.axes = axes
+                tuning.wrappedValue = t
+            }
+        )
+    }
+
+    private func percent(_ v: Double) -> String { "\(Int(v.rounded()))%" }
 }
 
 /// Which glasses do what on a Mac, said exactly: only the Aura has been run on one.

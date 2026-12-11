@@ -23,31 +23,11 @@ public struct HeadSample: Equatable, Sendable {
 /// Head orientation from gyro and accelerometer: a small complementary filter, ported as it is from Pocket XR for
 /// Steam Deck's fusion.py (tuned there on Mike's Aura, 11 and 12 November 2026).
 ///
-/// Head axes are x right, y up, z back. The Aura's sensor already uses them; the One family is x right, y down,
-/// z front (y and z negated); the Pro 2 is x left, y back, z up (x negated, y and z swapped).
+/// Head axes are x right, y up, z back. `ImuAxisMap` maps the sensor's axes onto them: the Aura's sensor already uses
+/// them; the One family is x right, y down, z front; the Pro 2 is x left, y back, z up.
 public final class HeadFusion: @unchecked Sendable {
-    /// The fixed sensor axes map the app knows.
-    public enum Axes: Sendable {
-        case aura, one, viturePro2
-
-        /// The sensor's samples in head axes.
-        func apply(_ v: SIMD3<Double>) -> SIMD3<Double> {
-            switch self {
-            case .aura: return v
-            case .one: return SIMD3(v.x, -v.y, -v.z)
-            case .viturePro2: return SIMD3(-v.x, v.z, v.y)
-            }
-        }
-
-        /// "x right, y up, z back" for the layouts the app knows.
-        public var label: String {
-            switch self {
-            case .aura: return "x right, y up, z back"
-            case .one: return "x right, y down, z front"
-            case .viturePro2: return "x left, y back, z up"
-            }
-        }
-    }
+    /// The sensor axes map: `ImuAxisMap` has the `.aura`, `.one` and `.viturePro2` presets.
+    public typealias Axes = ImuAxisMap
 
     static let kp = 1.0 // how hard tilt follows gravity, 1/s
     static let restBlock = 500 // reports, half a second at 1 kHz
@@ -68,6 +48,7 @@ public final class HeadFusion: @unchecked Sendable {
 
     private let lock = NSLock()
     private let axes: Axes
+    private var gain: SIMD3<Double>
     private let restMax: Double
     private var q = Quat.identity // world from head
     private var ref = Quat.identity // the recentre
@@ -110,9 +91,21 @@ public final class HeadFusion: @unchecked Sendable {
         return stepCounts
     }
 
-    public init(axes: Axes) {
+    public init(axes: Axes, gain: SIMD3<Double> = SIMD3(1, 1, 1)) {
         self.axes = axes
+        self.gain = Self.safeGain(gain)
         restMax = axes == .aura ? Self.restMaxAura : Self.restMaxOther
+    }
+
+    /// Rate gain per head axis, from the settings. Live: neither the reader nor the pose chain is restarted.
+    public func setRateGain(_ gain: SIMD3<Double>) {
+        lock.lock(); defer { lock.unlock() }
+        self.gain = Self.safeGain(gain)
+    }
+
+    private static func safeGain(_ gain: SIMD3<Double>) -> SIMD3<Double> {
+        func one(_ v: Double) -> Double { v.isFinite ? min(max(v, 0.01), 10) : 1 }
+        return SIMD3(one(gain.x), one(gain.y), one(gain.z))
     }
 
     /// One sample from the glasses, which arrived at [arrived] on the host's clock (seconds, the clock HeadPose's
@@ -157,7 +150,7 @@ public final class HeadFusion: @unchecked Sendable {
         let an = (a * a).sum().squareRoot()
         gMag = gMag.map { 0.999 * $0 + 0.001 * an } ?? an
         learnBias(g, s.timestampNs)
-        var w = g - bias
+        var w = (g - bias) * gain
         lastGyro = w
         // Tilt: the accelerometer reads the reaction to gravity, "up", in head axes.
         if an > 0, let gm = gMag, abs(an / gm - 1) < 0.1 {

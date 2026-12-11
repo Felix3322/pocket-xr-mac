@@ -558,6 +558,23 @@
         }
       }
     },
+    "A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation.": {
+      "comment": "Settings > Head tracking: a sign change flips a second one to keep a rotation.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A single sign change would mirror the map: the gyro and gravity would disagree. Pocket XR flips one more sign with it, so the map stays a real rotation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un seul changement de signe donnerait une image en miroir : le gyroscope et la gravité ne seraient plus d'accord. Pocket XR inverse un signe de plus avec lui pour garder une vraie rotation."
+          }
+        }
+      }
+    },
     "Accessibility": {
       "comment": "Settings > Hands: Accessibility permission.",
       "localizations": {
@@ -945,6 +962,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour"
+          }
+        }
+      }
+    },
+    "Back axis (Z)": {
+      "comment": "Settings > Head tracking: the app's back axis, Z.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back axis (Z)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axe arrière (Z)"
+          }
+        }
+      }
+    },
+    "Back to 100% for yaw sensitivity.": {
+      "comment": "Settings > Head tracking: what resetting the sensitivity does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to 100% for yaw sensitivity."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour à 100 % pour la sensibilité au lacet."
           }
         }
       }
@@ -1442,6 +1493,23 @@
         }
       }
     },
+    "Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis.": {
+      "comment": "Settings > Head tracking: choosing an axis swaps with the row that had it.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choosing an axis another row uses swaps the two, so every app axis keeps its own sensor axis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir un axe déjà utilisé par une autre ligne échange les deux, pour que chaque axe de l'application garde son propre axe du capteur."
+          }
+        }
+      }
+    },
     "Click Cancel with the trackpad. It also stops by itself after 30 seconds without a pinch.": {
       "comment": "Hand calibration: how to cancel.",
       "localizations": {
@@ -1693,6 +1761,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Croix : haut / bas"
+          }
+        }
+      }
+    },
+    "Default sensitivity": {
+      "comment": "Settings > Head tracking: default sensitivity row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default sensitivity"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensibilité par défaut"
           }
         }
       }
@@ -3312,6 +3397,23 @@
         }
       }
     },
+    "Kept for this model (%@). Other glasses keep their own.": {
+      "comment": "Settings > Head tracking: motion sensor settings are kept per model.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept for this model (%@). Other glasses keep their own."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservés pour ce modèle (%@). Les autres lunettes gardent les leurs."
+          }
+        }
+      }
+    },
     "Keyboard shortcuts": {
       "comment": "Settings > Shortcuts: keyboard shortcuts switch.",
       "localizations": {
@@ -4077,6 +4179,23 @@
         }
       }
     },
+    "Motion sensor": {
+      "comment": "Settings > Head tracking: motion sensor card title.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion sensor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capteur de mouvement"
+          }
+        }
+      }
+    },
     "Move and resize with the pointer": {
       "comment": "Settings > Shortcuts: pointer grab switch.",
       "localizations": {
@@ -4821,6 +4940,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activé"
+          }
+        }
+      }
+    },
+    "On: %@. Off: choose which sensor axis each app axis reads.": {
+      "comment": "Settings > Head tracking: what the axes switch does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On: %@. Off: choose which sensor axis each app axis reads."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé : %@. Désactivé : choisissez l'axe du capteur que lit chaque axe de l'application."
           }
         }
       }
@@ -5607,6 +5743,23 @@
         }
       }
     },
+    "Plug in your glasses to set their motion sensor.": {
+      "comment": "Settings > Head tracking: motion sensor needs glasses.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug in your glasses to set their motion sensor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branchez vos lunettes pour régler leur capteur de mouvement."
+          }
+        }
+      }
+    },
     "Plug in your glasses.": {
       "comment": "Tour: remaining step.",
       "localizations": {
@@ -6389,6 +6542,23 @@
         }
       }
     },
+    "Reset to default sensitivity": {
+      "comment": "Settings > Head tracking: resets the sensitivity.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to default sensitivity"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser à la sensibilité par défaut"
+          }
+        }
+      }
+    },
     "Reset to defaults": {
       "comment": "Settings > Help: resets every setting.",
       "localizations": {
@@ -6487,6 +6657,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Restaurer…"
+          }
+        }
+      }
+    },
+    "Right axis (X)": {
+      "comment": "Settings > Head tracking: the app's right axis, X.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right axis (X)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axe droit (X)"
           }
         }
       }
@@ -7120,6 +7307,23 @@
         }
       }
     },
+    "Settings for": {
+      "comment": "Settings > Head tracking: which model the motion sensor settings are for.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings for"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages pour"
+          }
+        }
+      }
+    },
     "Settings link open": {
       "comment": "Settings > Glasses: the settings link is open.",
       "localizations": {
@@ -7286,6 +7490,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans le Finder"
+          }
+        }
+      }
+    },
+    "Show sensor settings": {
+      "comment": "Settings > Head tracking: shows the axes and sensitivity.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show sensor settings"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les réglages du capteur"
           }
         }
       }
@@ -7762,6 +7983,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le mode Steady nécessite des lunettes capables de maintenir l'image elles-mêmes. Aucunes ne sont branchées."
+          }
+        }
+      }
+    },
+    "Steady mode uses the glasses' own tracking; these settings do not change it.": {
+      "comment": "Settings > Head tracking: motion sensor settings do not apply in Steady mode.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady mode uses the glasses' own tracking; these settings do not change it."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le mode Steady utilise le suivi propre des lunettes ; ces réglages ne le modifient pas."
           }
         }
       }
@@ -8990,6 +9228,23 @@
         }
       }
     },
+    "Turn off to hide the axes and sensitivity; the values are kept.": {
+      "comment": "Settings > Head tracking: what hiding the sensor settings does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off to hide the axes and sensitivity; the values are kept."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivez pour masquer les axes et la sensibilité ; les valeurs sont conservées."
+          }
+        }
+      }
+    },
     "Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.": {
       "comment": "Settings > Head tracking: what head scroll does.",
       "localizations": {
@@ -9160,6 +9415,23 @@
         }
       }
     },
+    "Up axis (Y)": {
+      "comment": "Settings > Head tracking: the app's up axis, Y.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up axis (Y)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axe haut (Y)"
+          }
+        }
+      }
+    },
     "Use": {
       "comment": "Settings > Space: applies a saved arrangement.",
       "localizations": {
@@ -9241,6 +9513,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rétablir les touches habituelles pour tout"
+          }
+        }
+      }
+    },
+    "Use this model's axes": {
+      "comment": "Settings > Head tracking: use the model's automatic axes.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this model's axes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser les axes de ce modèle"
           }
         }
       }
@@ -9785,6 +10074,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lacet %1$@, tangage %2$@, roulis %3$@"
+          }
+        }
+      }
+    },
+    "Yaw sensitivity": {
+      "comment": "Settings > Head tracking: sensitivity for yaw.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaw sensitivity"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensibilité lacet"
+          }
+        }
+      }
+    },
+    "Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre.": {
+      "comment": "Settings > Head tracking: what yaw sensitivity does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaw sensitivity changes how far the view turns for a left or right head turn. Pitch and roll stay at 100% so gravity keeps the view upright. Changing the axes restarts head tracking, so the view may recentre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sensibilité au lacet règle l'amplitude de la vue pour un mouvement de tête à gauche ou à droite. Le tangage et le roulis restent à 100 % pour que la gravité garde la vue d'aplomb. Changer les axes redémarre le suivi de la tête, la vue peut donc se recentrer."
           }
         }
       }
@@ -10818,6 +11141,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "en attente de son écran"
+          }
+        }
+      }
+    },
+    "x left, y back, z up": {
+      "comment": "Settings > Glasses: the VITURE Pro 2's sensor axes.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x left, y back, z up"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x à gauche, y vers l'arrière, z vers le haut"
+          }
+        }
+      }
+    },
+    "x right, y down, z front": {
+      "comment": "Settings > Glasses: the One family's sensor axes.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x right, y down, z front"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x à droite, y vers le bas, z vers l'avant"
+          }
+        }
+      }
+    },
+    "x right, y up, z back": {
+      "comment": "Settings > Glasses: the Aura's sensor axes.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x right, y up, z back"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "x à droite, y vers le haut, z vers l'arrière"
           }
         }
       }
