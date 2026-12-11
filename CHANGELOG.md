@@ -2,6 +2,20 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.25
+
+Details: [docs/release-notes-0.5.25.md](docs/release-notes-0.5.25.md). Two pull requests from aaaldo.
+
+- **Recenter on the screen being looked at.** Recenter centres the screen the head points at (the drawn pose, so
+  Smooth Follow's anchor is included), or the nearest one between screens, in yaw and pitch. A recenter by hand takes
+  the whole head pose, roll included. The startup recenter and the one when the gyro bias is first known take only
+  the heading, so the room stays level with gravity. The "Recentre follows head tilt" setting and its 15 degree
+  threshold are removed. From aaaldo (PR 51).
+- **Motion sensor tuning per glasses model.** A custom axis map (a signed permutation kept to a proper rotation) and
+  yaw sensitivity, 25% to 300%, saved per USB vendor and product id. Pitch and roll stay at 100% because gravity
+  corrects them. Behind Show sensor settings, off by default. From aaaldo (PR 48).
+- Built on the Intel Air with both PRs on 0.5.24; the core checks pass (1875). Neither PR has been tried with glasses.
+
 ## 0.5.24
 
 Details: [docs/release-notes-0.5.24.md](docs/release-notes-0.5.24.md). Issue #33, Mike's plug-in blinks, and four pull
