@@ -193,11 +193,22 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     /// The glasses' display came, went, or changed mode (a 3D switch re-plugs it).
     private func screensChanged() {
         guard !quitting else { return }
+        BuiltInMode.remember()
         // Pocket XR's own windows stay on the Mac's screen, now and once macOS has finished moving things.
         keepWindowsOnOwnScreen()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.keepWindowsOnOwnScreen() }
         let usb = UsbDevices.list()
         let found = Glasses.detect(usb)
+        if displaysWereRemoved, found != nil, Bundle.main.bundleURL.pathExtension == "app" {
+            // Virtual displays made a second time in one session mislead capture (FB17797423, see VirtualDisplays), so
+            // the glasses coming back starts Pocket XR afresh. 0.5.24 (Mike, 11 Dec 2026: 5-6 blinks on a replug): as
+            // soon as they are on USB, before this copy takes them out of mirroring or sets their mode. Those were
+            // undone by the quit a moment later (macOS mirrored them again) and done again by the new copy, two
+            // display changes more each time.
+            plog("glasses: back on USB; starting Pocket XR again for new virtual displays")
+            relaunch()
+            return
+        }
         if found != glasses {
             plog("glasses: \(found?.name ?? "none") (USB: \(UsbDevices.describe(usb.filter { $0.vendor == Glasses.xreal || $0.vendor == Glasses.viture })))")
             glassesChanged(to: found)
@@ -242,8 +253,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         unmirrorScreens()
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in MainActor.assumeIsolated { _ = self?.unmirrorScreens() } }
         if displaysWereRemoved, Bundle.main.bundleURL.pathExtension == "app" {
-            // Virtual displays made a second time in one session mislead capture (FB17797423, see VirtualDisplays), so
-            // the glasses coming back starts Pocket XR afresh.
+            // The same, for glasses whose display came back without them being seen on USB.
             plog("glasses display: back; starting Pocket XR again for new virtual displays")
             relaunch()
             return
@@ -307,8 +317,13 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             return "\(kind) \(id) (mirroring \(CGDisplayMirrorsDisplay(id)))"
         }
         for id in out { CGConfigureDisplayMirrorOfDisplay(config, id, kCGNullDirectDisplay) }
+        // 0.5.24 (Mike's MacBook Air, 11 Dec 2026): taken out of mirroring, the Mac's screen came back at 1280x800
+        // instead of the 1440x900 it had before the glasses were plugged in. Its own mode goes back in the same change.
+        let ownMode = BuiltInMode.restoring()
+        if let m = ownMode { CGConfigureDisplayWithDisplayMode(config, m.id, m.mode, nil) }
         let r = CGCompleteDisplayConfiguration(config, .forAppOnly)
-        plog("mirroring: \(was.joined(separator: ", ")) taken out while Pocket XR runs (\(r == .success ? "done" : "error \(r.rawValue)"))")
+        plog("mirroring: \(was.joined(separator: ", ")) taken out while Pocket XR runs (\(r == .success ? "done" : "error \(r.rawValue)"))"
+             + (ownMode.map { ", the Mac's screen back to \($0.mode.width)x\($0.mode.height)" } ?? ""))
         return r == .success
     }
 
@@ -751,6 +766,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         renderer.draw(drawable: drawable, head: head, panels: panels, options: options)
     }
 
+    /// The faster mode last left alone for 3D, so it is logged once.
+    private var stereoModeSkipLogged: String?
+
     /// Makes the glasses' display mode match their 2D / 3D state (see StereoMode): in 3D the glasses split the picture
     /// into two halves, so the display must be side by side (3840 x 1080) for the app to draw one for each eye. macOS
     /// may keep the glasses at 1920 x 1080 when they switch; then this picks their side by side mode, as Pocket XR on
@@ -777,6 +795,17 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         case .switchTo(let i):
             stereoCannotCheck?.cancel()
             stereoCannotCheck = nil
+            // 0.5.24 (Mike, 11 Dec 2026: 5-6 blinks on a plug-in): a faster 2D mode is not switched to while 3D is
+            // wanted from glasses that are asked for it over their link. Their 3D mode comes a few seconds later
+            // and replaces it, so the switch was one display change (a blink) for nothing.
+            if !modes[i].sideBySide, current?.sideBySide != true, store.s.want3D, glasses?.controlLink == true,
+               settingsState.stereo != 0 {
+                if stereoModeSkipLogged != modes[i].text {
+                    stereoModeSkipLogged = modes[i].text
+                    plog("glasses display: \(current?.text ?? "not known") left as it is (\(why)): 3D side by side is on its way")
+                }
+                return
+            }
             let target = modes[i].text
             let now = ProcessInfo.processInfo.systemUptime
             if let asked = stereoModeAsked, asked.mode == target, now - asked.at < 15 { return }
