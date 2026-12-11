@@ -558,6 +558,8 @@
 	<string>Now</string>
 	<key>Off</key>
 	<string>Off</string>
+	<key>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</key>
+	<string>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</string>
 	<key>On</key>
 	<string>On</string>
 	<key>On: your phone can show this Mac's screens</key>
@@ -914,6 +916,8 @@
 	<string>Tap sensitivity</string>
 	<key>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
 	<string>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</string>
+	<key>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
+	<string>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</string>
 	<key>Taps on the glasses</key>
 	<string>Taps on the glasses</string>
 	<key>Teach it where you point</key>
@@ -1018,6 +1022,8 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>This tour takes about two minutes. Skip it any time: it stays in the menu.</string>
 	<key>Three across</key>
 	<string>Three across</string>
+	<key>Three taps switch view</key>
+	<string>Three taps switch view</string>
 	<key>Thumb and first finger together is a press; apart again is a click.</key>
 	<string>Thumb and first finger together is a press; apart again is a click.</string>
 	<key>Tilt</key>

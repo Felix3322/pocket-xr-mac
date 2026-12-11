@@ -558,6 +558,8 @@
 	<string>Maintenant</string>
 	<key>Off</key>
 	<string>Désactivé</string>
+	<key>Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.</key>
+	<string>Désactivé : trois taps ne font rien ; utilisez le menu ou le raccourci. Activé : trois taps font basculer le mode Steady là où les lunettes le proposent, sinon Ancrage au corps et Suivi fluide.</string>
 	<key>On</key>
 	<string>Activé</string>
 	<key>On: your phone can show this Mac's screens</key>
@@ -914,6 +916,8 @@
 	<string>Sensibilité aux taps</string>
 	<key>Tap the glasses' frame twice to recentre, three times to switch the view: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
 	<string>Tapez deux fois sur la monture des lunettes pour recentrer, trois fois pour changer de vue : mode Steady activé ou désactivé si vos lunettes le proposent, sinon Ancrage au corps et Suivi fluide à tour de rôle. Environ 2 taps par seconde au maximum. Nécessite le suivi de la tête. Sensibilité aux taps : plus haute pour des taps légers, plus basse si elle se déclenche sans tap. Pas encore essayé sur un Mac avec des lunettes : le journal indique chaque secousse, envoyez les journaux si elle rate.</string>
+	<key>Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.</key>
+	<string>Tapez deux fois sur la monture des lunettes pour recentrer. Trois taps changent de vue uniquement lorsque l'interrupteur ci-dessous est activé : mode Steady activé ou désactivé si vos lunettes le proposent, sinon Ancrage au corps et Suivi fluide à tour de rôle. Environ 2 taps par seconde au maximum. Nécessite le suivi de la tête. Sensibilité aux taps : plus haute pour des taps légers, plus basse si elle se déclenche sans tap. Pas encore essayé sur un Mac avec des lunettes : le journal indique chaque secousse, envoyez les journaux si elle rate.</string>
 	<key>Taps on the glasses</key>
 	<string>Taps sur les lunettes</string>
 	<key>Teach it where you point</key>
@@ -1018,6 +1022,8 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Cette visite dure environ deux minutes. Passez-la quand vous voulez : elle reste dans le menu.</string>
 	<key>Three across</key>
 	<string>Trois côte à côte</string>
+	<key>Three taps switch view</key>
+	<string>Trois taps changent de vue</string>
 	<key>Thumb and first finger together is a press; apart again is a click.</key>
 	<string>Le pouce et l'index ensemble font un appui ; les écarter fait un clic.</string>
 	<key>Tilt</key>

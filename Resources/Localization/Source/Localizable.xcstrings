@@ -4774,6 +4774,23 @@
         }
       }
     },
+    "Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow.": {
+      "comment": "Settings > Head tracking: what three taps switch view does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off: three taps do nothing; use the menu or shortcut. On: three taps switch Steady mode where the glasses have it, else Body Anchor and Smooth Follow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé : trois taps ne font rien ; utilisez le menu ou le raccourci. Activé : trois taps font basculer le mode Steady là où les lunettes le proposent, sinon Ancrage au corps et Suivi fluide."
+          }
+        }
+      }
+    },
     "On": {
       "comment": "Tour: a switch is on.",
       "localizations": {
@@ -7800,6 +7817,23 @@
         }
       }
     },
+    "Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses.": {
+      "comment": "Settings > Head tracking: what taps on the glasses do.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the glasses' frame twice to recentre. Three taps switch the view only when the switch below is on: Steady mode on or off where your glasses have it, else Body Anchor and Smooth Follow in turn. Up to about 2 taps a second. Needs head tracking. Tap sensitivity: higher for softer taps, lower if it acts when you did not tap. Not yet tried on a Mac with glasses: the log says what each jolt was, so send logs if it misses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapez deux fois sur la monture des lunettes pour recentrer. Trois taps changent de vue uniquement lorsque l'interrupteur ci-dessous est activé : mode Steady activé ou désactivé si vos lunettes le proposent, sinon Ancrage au corps et Suivi fluide à tour de rôle. Environ 2 taps par seconde au maximum. Nécessite le suivi de la tête. Sensibilité aux taps : plus haute pour des taps légers, plus basse si elle se déclenche sans tap. Pas encore essayé sur un Mac avec des lunettes : le journal indique chaque secousse, envoyez les journaux si elle rate."
+          }
+        }
+      }
+    },
     "Taps on the glasses": {
       "comment": "Settings > Head tracking: taps on the glasses switch.",
       "localizations": {
@@ -8646,6 +8680,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trois côte à côte"
+          }
+        }
+      }
+    },
+    "Three taps switch view": {
+      "comment": "Settings > Head tracking: three taps switch view switch.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Three taps switch view"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trois taps changent de vue"
           }
         }
       }
