@@ -424,6 +424,8 @@
 	<string>Light</string>
 	<key>Line up</key>
 	<string>Line up</string>
+	<key>Live movement visualisation</key>
+	<string>Live movement visualisation</string>
 	<key>Look</key>
 	<string>Look</string>
 	<key>Look and pinch</key>
@@ -554,8 +556,6 @@
 	<string>Nothing saved yet.</string>
 	<key>Nothing to hold</key>
 	<string>Nothing to hold</string>
-	<key>Now</key>
-	<string>Now</string>
 	<key>Off</key>
 	<string>Off</string>
 	<key>On</key>
@@ -644,6 +644,8 @@
 	<string>Pinch now</string>
 	<key>Pink</key>
 	<string>Pink</string>
+	<key>Pitch</key>
+	<string>Pitch</string>
 	<key>Place</key>
 	<string>Place</string>
 	<key>Plug in your glasses</key>
@@ -768,6 +770,8 @@
 	<string>Right trigger: bigger. Left trigger: smaller.</string>
 	<key>Right-click an app to pin it here.</key>
 	<string>Right-click an app to pin it here.</string>
+	<key>Roll</key>
+	<string>Roll</string>
 	<key>Save</key>
 	<string>Save</string>
 	<key>Save a Glasses report</key>
@@ -1020,8 +1024,6 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Three across</string>
 	<key>Thumb and first finger together is a press; apart again is a click.</key>
 	<string>Thumb and first finger together is a press; apart again is a click.</string>
-	<key>Tilt</key>
-	<string>Tilt</string>
 	<key>To do</key>
 	<string>To do</string>
 	<key>To let your phone wake this Mac: System Settings &gt; Battery &gt; Options &gt; Wake for network access</key>
@@ -1042,16 +1044,12 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Try it: press %@</string>
 	<key>Trying for 30 seconds, then it stops.</key>
 	<string>Trying for 30 seconds, then it stops.</string>
-	<key>Turn</key>
-	<string>Turn</string>
 	<key>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</key>
 	<string>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</string>
 	<key>Turn it on and off from the keyboard</key>
 	<string>Turn it on and off from the keyboard</string>
 	<key>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</key>
 	<string>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</string>
-	<key>Turned %1$@, tilted %2$@</key>
-	<string>Turned %1$@, tilted %2$@</string>
 	<key>Two minutes: setup, your screens, Recentre, 3D and Steady mode</key>
 	<string>Two minutes: setup, your screens, Recentre, 3D and Steady mode</string>
 	<key>Two rows</key>
@@ -1140,6 +1138,10 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>XREAL Air family and VITURE</string>
 	<key>XREAL Air family and other VITURE models</key>
 	<string>XREAL Air family and other VITURE models</string>
+	<key>Yaw</key>
+	<string>Yaw</string>
+	<key>Yaw %1$@, pitch %2$@, roll %3$@</key>
+	<string>Yaw %1$@, pitch %2$@, roll %3$@</string>
 	<key>You can install it yourself from moonlight-stream.org.</key>
 	<string>You can install it yourself from moonlight-stream.org.</string>
 	<key>You're set</key>

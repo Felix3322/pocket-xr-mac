@@ -73,6 +73,39 @@ final class HeadFusionTests: XCTestCase {
     }
 }
 
+final class HeadAnglesTests: XCTestCase {
+    private let rad = Double.pi / 180
+
+    func testTheHeadingIsLeftPositiveAndTheRollRightPositive() {
+        let left = HeadMath.yawPitchRollDeg(Quat.aboutY(20 * rad))
+        XCTAssertEqual(left.yaw, 20, accuracy: 1e-6)
+        XCTAssertEqual(left.pitch, 0, accuracy: 1e-6)
+        XCTAssertEqual(left.roll, 0, accuracy: 1e-6)
+        let right = HeadMath.yawPitchRollDeg(Quat.aboutY(-20 * rad))
+        XCTAssertEqual(right.yaw, -20, accuracy: 1e-6)
+        // A head tilted to the right is a turn about the back axis the other way.
+        let rolled = HeadMath.yawPitchRollDeg(Quat(cos(-12 * rad / 2), 0, 0, sin(-12 * rad / 2)))
+        XCTAssertEqual(rolled.roll, 12, accuracy: 1e-6)
+    }
+
+    func testTheThreeAnglesComeBackTogether() {
+        let q = (Quat.aboutY(30 * rad) * Quat.aboutX(20 * rad)
+            * Quat(cos(-10 * rad / 2), 0, 0, sin(-10 * rad / 2))).normalized
+        let a = HeadMath.yawPitchRollDeg(q)
+        XCTAssertEqual(a.yaw, 30, accuracy: 1e-6)
+        XCTAssertEqual(a.pitch, 20, accuracy: 1e-6)
+        XCTAssertEqual(a.roll, 10, accuracy: 1e-6)
+    }
+
+    func testTheViturePoseGivesBackTheAnglesItWasBuiltFrom() {
+        // Roll 12 right, pitch 5 up, heading 30 left.
+        let a = HeadMath.yawPitchRollDeg(VitureGen1Protocol.orientation(SIMD3<Double>(12, -5, 30)))
+        XCTAssertEqual(a.yaw, 30, accuracy: 1e-6)
+        XCTAssertEqual(a.pitch, 5, accuracy: 1e-6)
+        XCTAssertEqual(a.roll, 12, accuracy: 1e-6)
+    }
+}
+
 final class ControlWireTests: XCTestCase {
     func testThe3DSetIsTheBytesPocketXRSends() throws {
         // Pocket XR's capture: `2822 00000008 <id> 1a020801` goes out when a 3D space starts.

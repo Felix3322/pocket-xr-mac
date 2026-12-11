@@ -90,8 +90,11 @@ enum SettingsRender {
         state.trackingOn = true
         state.imuHz = 1000
         state.biasReady = true
-        state.yawDeg = 12
+        state.yawDeg = -12
         state.pitchDeg = -4
+        state.headYawDeg = -12
+        state.headPitchDeg = -4
+        state.headRollDeg = 8
         state.linkOpen = true
         state.steadyAvailable = true
         state.screenRecordingAllowed = true

@@ -424,6 +424,8 @@
 	<string>Lumière</string>
 	<key>Line up</key>
 	<string>Aligner</string>
+	<key>Live movement visualisation</key>
+	<string>Visualisation des mouvements en direct</string>
 	<key>Look</key>
 	<string>Regard</string>
 	<key>Look and pinch</key>
@@ -554,8 +556,6 @@
 	<string>Aucune disposition enregistrée.</string>
 	<key>Nothing to hold</key>
 	<string>Rien à maintenir</string>
-	<key>Now</key>
-	<string>Maintenant</string>
 	<key>Off</key>
 	<string>Désactivé</string>
 	<key>On</key>
@@ -644,6 +644,8 @@
 	<string>Pincez maintenant</string>
 	<key>Pink</key>
 	<string>Rose</string>
+	<key>Pitch</key>
+	<string>Tangage</string>
 	<key>Place</key>
 	<string>Placement</string>
 	<key>Plug in your glasses</key>
@@ -768,6 +770,8 @@
 	<string>Gâchette droite : plus grand. Gâchette gauche : plus petit.</string>
 	<key>Right-click an app to pin it here.</key>
 	<string>Faites un clic droit sur une app pour l'épingler ici.</string>
+	<key>Roll</key>
+	<string>Roulis</string>
 	<key>Save</key>
 	<string>Enregistrer</string>
 	<key>Save a Glasses report</key>
@@ -1020,8 +1024,6 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Trois côte à côte</string>
 	<key>Thumb and first finger together is a press; apart again is a click.</key>
 	<string>Le pouce et l'index ensemble font un appui ; les écarter fait un clic.</string>
-	<key>Tilt</key>
-	<string>Inclinaison</string>
 	<key>To do</key>
 	<string>À faire</string>
 	<key>To let your phone wake this Mac: System Settings &gt; Battery &gt; Options &gt; Wake for network access</key>
@@ -1042,16 +1044,12 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Essayez : appuyez sur %@</string>
 	<key>Trying for 30 seconds, then it stops.</key>
 	<string>Essaie pendant 30 secondes, puis s'arrête.</string>
-	<key>Turn</key>
-	<string>Rotation</string>
 	<key>Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.</key>
 	<string>Activez Pocket XR dans chaque liste. Si macOS le demande aussi, choisissez Ouvrir Réglages Système. macOS ne laisse Pocket XR enregistrer l'écran qu'après sa réouverture : une fois l'Enregistrement de l'écran activé, choisissez Rouvrir Pocket XR.</string>
 	<key>Turn it on and off from the keyboard</key>
 	<string>L'activer et le désactiver au clavier</string>
 	<key>Turn your head a little past the screen in front and the row slides that way. Works in Smooth Follow and in Steady mode, not in Body Anchor, where the screens already stay put.</key>
 	<string>Tournez un peu la tête au-delà de l'écran devant vous et la rangée glisse dans ce sens. Fonctionne en Suivi fluide et en mode Steady, pas en Ancrage au corps, où les écrans restent déjà en place.</string>
-	<key>Turned %1$@, tilted %2$@</key>
-	<string>Tournée de %1$@, inclinée de %2$@</string>
 	<key>Two minutes: setup, your screens, Recentre, 3D and Steady mode</key>
 	<string>Deux minutes : configuration, vos écrans, Recentrer, 3D et mode Steady</string>
 	<key>Two rows</key>
@@ -1140,6 +1138,10 @@ Des lunettes sur votre téléphone ? Ouvrez les écrans PC depuis Pocket XR sur 
 	<string>Famille XREAL Air et VITURE</string>
 	<key>XREAL Air family and other VITURE models</key>
 	<string>Famille XREAL Air et autres modèles VITURE</string>
+	<key>Yaw</key>
+	<string>Lacet</string>
+	<key>Yaw %1$@, pitch %2$@, roll %3$@</key>
+	<string>Lacet %1$@, tangage %2$@, roulis %3$@</string>
 	<key>You can install it yourself from moonlight-stream.org.</key>
 	<string>Vous pouvez l'installer vous-même depuis moonlight-stream.org.</string>
 	<key>You're set</key>

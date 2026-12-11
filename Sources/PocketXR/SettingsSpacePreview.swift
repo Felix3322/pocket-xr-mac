@@ -532,33 +532,36 @@ struct SettingsSpacePreview: View {
 
 // MARK: head gauge
 
-/// Where the head points: a horizon that drops as you look up, and a ring of marks that turns with your head, the
-/// recentred forward marked in the accent.
+/// Where the head points: a fixed ring of marks, a heading mark that moves right as you turn right, and a horizon
+/// that drops as you look up and leans the way the head rolls.
 struct SettingsHeadGauge: View {
-    let yawDeg: Double
+    let headingDeg: Double
     let pitchDeg: Double
+    let rollDeg: Double
     let live: Bool
 
     var body: some View {
-        let yaw: Double = yawDeg
+        let heading: Double = headingDeg
         let pitch: Double = pitchDeg
+        let roll: Double = rollDeg
         let on: Bool = live
         return Canvas { context, size in
-            SettingsHeadGauge.draw(&context, size: size, yawDeg: yaw, pitchDeg: pitch, live: on)
+            SettingsHeadGauge.draw(&context, size: size, headingDeg: heading, pitchDeg: pitch, rollDeg: roll, live: on)
         }
         .frame(width: 112, height: 112)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(String(localized: "Head direction", comment: "Settings > Space preview: head direction accessibility label.")))
+        .accessibilityLabel(Text(String(localized: "Head direction", comment: "Settings > Head tracking: head direction accessibility label.")))
         .accessibilityValue(Text(
             String.localizedStringWithFormat(
-                String(localized: "Turned %1$@, tilted %2$@", comment: "Settings > Space preview: head yaw and pitch."),
-                SettingsFormat.signedDegrees(yawDeg),
-                SettingsFormat.signedDegrees(pitchDeg)
+                String(localized: "Yaw %1$@, pitch %2$@, roll %3$@", comment: "Settings > Head tracking: head yaw, pitch and roll."),
+                SettingsFormat.signedDegrees(headingDeg),
+                SettingsFormat.signedDegrees(pitchDeg),
+                SettingsFormat.signedDegrees(rollDeg)
             )
         ))
     }
 
-    static func draw(_ context: inout GraphicsContext, size: CGSize, yawDeg: Double, pitchDeg: Double, live: Bool) {
+    static func draw(_ context: inout GraphicsContext, size: CGSize, headingDeg: Double, pitchDeg: Double, rollDeg: Double, live: Bool) {
         let side: CGFloat = min(size.width, size.height)
         let centre = CGPoint(x: size.width / 2, y: size.height / 2)
         let outer: CGFloat = side / 2 - 2
@@ -566,19 +569,24 @@ struct SettingsHeadGauge: View {
         let face = CGRect(x: centre.x - inner, y: centre.y - inner, width: inner * 2, height: inner * 2)
         let strength: Double = live ? 1 : 0.4
 
-        // The horizon, inside the face.
+        // The horizon, inside the face: it drops as you look up, and turns with the head's roll.
         var clipped: GraphicsContext = context
         clipped.clip(to: Path(ellipseIn: face))
         clipped.fill(Path(face), with: .color(Look.pad.color))
+        var world: GraphicsContext = clipped
+        world.translateBy(x: centre.x, y: centre.y)
+        // The horizon leans with the head: rolled to the right, its right end drops.
+        world.rotate(by: .degrees(rollDeg))
+        world.translateBy(x: -centre.x, y: -centre.y)
         let limited: Double = min(max(pitchDeg, -60), 60)
         let drop: CGFloat = CGFloat(limited / 60) * inner
         let horizonY: CGFloat = centre.y + drop
-        let ground = CGRect(x: face.minX, y: horizonY, width: face.width, height: face.height * 2)
-        clipped.fill(Path(ground), with: .color(Color.lookAccent.opacity(0.14 * strength)))
+        let ground = CGRect(x: -side * 2, y: horizonY, width: side * 4, height: side * 4)
+        world.fill(Path(ground), with: .color(Color.lookAccent.opacity(0.14 * strength)))
         var horizon = Path()
-        horizon.move(to: CGPoint(x: face.minX, y: horizonY))
-        horizon.addLine(to: CGPoint(x: face.maxX, y: horizonY))
-        clipped.stroke(horizon, with: .color(Color.lookAccent.opacity(0.8 * strength)), lineWidth: 1.5)
+        horizon.move(to: CGPoint(x: -side * 2, y: horizonY))
+        horizon.addLine(to: CGPoint(x: side * 2, y: horizonY))
+        world.stroke(horizon, with: .color(Color.lookAccent.opacity(0.8 * strength)), lineWidth: 1.5)
 
         context.stroke(Path(ellipseIn: face), with: .color(Color.lookRim), lineWidth: 1)
 
@@ -592,21 +600,23 @@ struct SettingsHeadGauge: View {
         let dot = CGRect(x: centre.x - 2, y: centre.y - 2, width: 4, height: 4)
         context.fill(Path(ellipseIn: dot), with: .color(Color.white.opacity(0.9)))
 
-        // The ring of marks: forward sits at the top when you face it, and moves right as you turn left.
+        // The dial is fixed, forward at the top; the heading mark moves right as you turn right, as a compass.
         for i in 0..<12 {
-            let degrees: Double = Double(i) * 30 + yawDeg
+            let degrees: Double = Double(i) * 30
             let a: Double = degrees * Double.pi / 180
             let sx: CGFloat = CGFloat(sin(a))
             let cy: CGFloat = CGFloat(cos(a))
-            let isForward: Bool = i == 0
-            let from: CGFloat = isForward ? inner + 2 : inner + 5
-            let to: CGFloat = outer
             var tick = Path()
-            tick.move(to: CGPoint(x: centre.x + sx * from, y: centre.y - cy * from))
-            tick.addLine(to: CGPoint(x: centre.x + sx * to, y: centre.y - cy * to))
-            let color: Color = isForward ? Color.lookAccent.opacity(strength) : Color.white.opacity(0.28)
-            let width: CGFloat = isForward ? 3 : 1
-            context.stroke(tick, with: .color(color), style: StrokeStyle(lineWidth: width, lineCap: .round))
+            tick.move(to: CGPoint(x: centre.x + sx * (inner + 5), y: centre.y - cy * (inner + 5)))
+            tick.addLine(to: CGPoint(x: centre.x + sx * outer, y: centre.y - cy * outer))
+            context.stroke(tick, with: .color(Color.white.opacity(0.28)), style: StrokeStyle(lineWidth: 1, lineCap: .round))
         }
+        let heading: Double = headingDeg * Double.pi / 180
+        let hx: CGFloat = CGFloat(sin(heading))
+        let hy: CGFloat = CGFloat(cos(heading))
+        var needle = Path()
+        needle.move(to: CGPoint(x: centre.x + hx * (inner + 1), y: centre.y - hy * (inner + 1)))
+        needle.addLine(to: CGPoint(x: centre.x + hx * (outer + 1), y: centre.y - hy * (outer + 1)))
+        context.stroke(needle, with: .color(Color.lookAccent.opacity(strength)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
     }
 }

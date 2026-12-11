@@ -153,6 +153,8 @@ public final class HeadPose: @unchecked Sendable {
     private var restart: Bool = false
     private var lastFrameTime: Double?
     private var drawn: Quat = Quat.identity
+    /// The head before Smooth Follow's anchor: the same in every tracking mode.
+    private var headNow: Quat = Quat.identity
     private var heldNow: Bool = false
     private var scrollYaw: Double = 0
     private var scrollLow: Double = -45
@@ -231,6 +233,7 @@ public final class HeadPose: @unchecked Sendable {
         restLock.enabled = options.stillLock
         let steady: Quat = restLock.update(smoothed, target)
         heldNow = restLock.locked
+        headNow = steady
 
         let following: Bool = options.mode == .smoothFollow
         follow.rate = options.headScroll ? HeadScroll.followRate : FollowAnchor.followRate
@@ -265,6 +268,7 @@ public final class HeadPose: @unchecked Sendable {
         scrollYaw = 0
         heldNow = false
         drawn = Quat.identity
+        headNow = Quat.identity
         return Quat.identity
     }
 
@@ -336,6 +340,13 @@ public final class HeadPose: @unchecked Sendable {
     public var yawPitchDeg: (yaw: Double, pitch: Double) {
         lock.lock(); defer { lock.unlock() }
         return HeadMath.yawPitchDeg(drawn)
+    }
+
+    /// The head's own yaw, pitch and roll in degrees (yaw left positive, pitch up positive, roll right positive),
+    /// before Smooth Follow's anchor: the same in Body Anchor and Smooth Follow, for the live movement view.
+    public var headYawPitchRollDeg: (yaw: Double, pitch: Double, roll: Double) {
+        lock.lock(); defer { lock.unlock() }
+        return HeadMath.yawPitchRollDeg(headNow)
     }
 
     /// Fused samples taken so far, for a rate counted apart from drawn frames (RateMeter).

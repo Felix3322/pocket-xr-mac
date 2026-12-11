@@ -77,9 +77,20 @@ final class AppState: ObservableObject {
     @Published var imuHz = 0
     /// The gyro's bias has been learnt from stillness.
     @Published var biasReady = false
-    /// Where the head points against the recentred forward, degrees (left and up positive).
+    /// Where the head is drawn against the recentred forward, degrees (yaw left positive, pitch up positive):
+    /// Smooth Follow's anchor moves it with the screens.
     @Published var yawDeg = 0.0
     @Published var pitchDeg = 0.0
+
+    /// The head's own yaw, pitch and roll against the recentred forward, degrees (yaw left positive, pitch up
+    /// positive, roll right positive), before Smooth Follow's anchor: the same in every tracking mode, for the live
+    /// movement view.
+    @Published var headYawDeg = 0.0
+    @Published var headPitchDeg = 0.0
+    @Published var headRollDeg = 0.0
+
+    /// The yaw the live view shows: turn right positive, as a compass. [headYawDeg] stays left positive.
+    var headingDeg: Double { -headYawDeg }
     /// The glasses' settings link is open.
     @Published var linkOpen = false
     /// The glasses' settings are being changed.

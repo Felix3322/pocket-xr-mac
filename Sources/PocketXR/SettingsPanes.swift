@@ -523,7 +523,7 @@ struct SettingsTrackingPane: View {
     var body: some View {
         SettingsPaneScaffold(.tracking) {
             mainCard.settingsArrive(1)
-            SettingsTrackingNow(state: state).settingsArrive(2)
+            SettingsTrackingLive(state: state).settingsArrive(2)
             advancedCard.settingsArrive(3)
         }
     }
@@ -617,7 +617,7 @@ struct SettingsTrackingPane: View {
 }
 
 /// What the head tracking is doing now.
-struct SettingsTrackingNow: View {
+struct SettingsTrackingLive: View {
     @ObservedObject var state: AppState
 
     private var biasText: String {
@@ -628,9 +628,9 @@ struct SettingsTrackingNow: View {
     }
 
     var body: some View {
-        SettingsCard(String(localized: "Now", comment: "Settings > Head tracking: the live readings card.")) {
+        SettingsCard(String(localized: "Live movement visualisation", comment: "Settings > Head tracking: the live movement card.")) {
             HStack(alignment: .center, spacing: 20) {
-                SettingsHeadGauge(yawDeg: state.yawDeg, pitchDeg: state.pitchDeg, live: state.trackingOn)
+                SettingsHeadGauge(headingDeg: state.headingDeg, pitchDeg: state.headPitchDeg, rollDeg: state.headRollDeg, live: state.trackingOn)
                 readings
                 Spacer(minLength: 0)
             }
@@ -648,11 +648,12 @@ struct SettingsTrackingNow: View {
     private var readings: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 20) {
-                SettingsReading(title: String(localized: "Turn", comment: "Settings > Head tracking: yaw reading."), value: SettingsFormat.signedDegrees(state.yawDeg))
-                SettingsReading(title: String(localized: "Tilt", comment: "Settings > Head tracking: pitch reading."), value: SettingsFormat.signedDegrees(state.pitchDeg))
-                SettingsReading(title: String(localized: "Drift", comment: "Settings > Head tracking: drift reading."), value: biasText)
+                SettingsReading(title: String(localized: "Yaw", comment: "Settings > Head tracking: yaw reading."), value: SettingsFormat.signedDegrees(state.headingDeg))
+                SettingsReading(title: String(localized: "Pitch", comment: "Settings > Head tracking: pitch reading."), value: SettingsFormat.signedDegrees(state.headPitchDeg))
+                SettingsReading(title: String(localized: "Roll", comment: "Settings > Head tracking: roll reading."), value: SettingsFormat.signedDegrees(state.headRollDeg))
             }
             HStack(alignment: .top, spacing: 20) {
+                SettingsReading(title: String(localized: "Drift", comment: "Settings > Head tracking: drift reading."), value: biasText)
                 SettingsReading(title: String(localized: "Reports a second", comment: "Settings > Head tracking: IMU reports a second."), value: "\(state.imuHz)")
                 SettingsReading(title: String(localized: "Frames a second", comment: "Settings > Head tracking: frames a second."), value: "\(Int(state.fps.rounded()))")
             }
