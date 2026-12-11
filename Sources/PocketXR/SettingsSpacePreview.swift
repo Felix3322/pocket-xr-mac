@@ -533,7 +533,7 @@ struct SettingsSpacePreview: View {
 // MARK: head gauge
 
 /// Where the head points: a fixed ring of marks, a heading mark that moves right as you turn right, and a horizon
-/// that drops as you look up and leans the way the head rolls.
+/// that moves as the wearer sees it: it drops as you look up, and turns against the head's roll.
 struct SettingsHeadGauge: View {
     let headingDeg: Double
     let pitchDeg: Double
@@ -569,14 +569,14 @@ struct SettingsHeadGauge: View {
         let face = CGRect(x: centre.x - inner, y: centre.y - inner, width: inner * 2, height: inner * 2)
         let strength: Double = live ? 1 : 0.4
 
-        // The horizon, inside the face: it drops as you look up, and turns with the head's roll.
+        // The horizon, inside the face: it drops as you look up, and turns against the head's roll, as one sees it.
         var clipped: GraphicsContext = context
         clipped.clip(to: Path(ellipseIn: face))
         clipped.fill(Path(face), with: .color(Look.pad.color))
         var world: GraphicsContext = clipped
         world.translateBy(x: centre.x, y: centre.y)
-        // The horizon leans with the head: rolled to the right, its right end drops.
-        world.rotate(by: .degrees(rollDeg))
+        // Rolled to the right, the right end of the horizon rises, as the wearer sees it.
+        world.rotate(by: .degrees(-rollDeg))
         world.translateBy(x: -centre.x, y: -centre.y)
         let limited: Double = min(max(pitchDeg, -60), 60)
         let drop: CGFloat = CGFloat(limited / 60) * inner
