@@ -2,6 +2,27 @@
 
 Earlier versions: docs/release-notes-0.3.0.md, -0.4.0.md and -0.4.1.md.
 
+## 0.5.24
+
+Details: [docs/release-notes-0.5.24.md](docs/release-notes-0.5.24.md). Issue #33, Mike's plug-in blinks, and four pull
+requests from aaaldo.
+
+- **Restart and HiDPI on Intel Macs (issue #33).** Restart waited for nothing: the new copy opened before the old one
+  quit, so both ran for a moment. A small shell now waits for the old process to exit (30 s at most). The virtual
+  displays' real mode is read back once it is ready (it reads 1x1 straight after apply) and the layout and capture
+  use it. PR 52. Tried with the Aura on the Intel Air: Text size 125% and Restart, one process at a time, both eyes
+  the same, head tracking, no black area after unplugging.
+- **Fewer display changes on a plug-in.** A replug restarts as soon as the glasses are on USB, before unmirroring.
+  New virtual displays are arranged once, after 3 s. No faster 2D refresh switch while 3D is on its way. The Mac's
+  built-in screen mode is put back in the same change that unmirrors it. PR 53. Tried with the Aura: Mike still saw
+  about 5 blinks. macOS's mirroring and the Aura's 2D to 3D switch remain, and on replugs the Aura renegotiated its
+  link twice more with no command from Pocket XR before it (not explained).
+- **VITURE Pro 2** as its own model: axes, HID interface 0, 50 degree diagonal. From aaaldo (PR 44), measured on a Pro 2.
+- **Three taps switch view** is a setting, off by default. From aaaldo (PR 46).
+- **Live movement visualisation**: yaw right positive, roll shown, the head before Smooth Follow's anchor. From aaaldo (PR 47).
+- **Smooth Follow speed**, 1% to 100%, default 100%. From aaaldo (PR 50).
+- PRs 44, 46, 47 and 50 have not been tried with glasses.
+
 ## 0.5.23
 
 Details: [docs/release-notes-0.5.23.md](docs/release-notes-0.5.23.md). Four pull requests from outside contributors.
