@@ -496,9 +496,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
                 c.setShowsCursor(!store.s.quickPointer)
                 if let w = window { c.leaveOut(windowNumber: w.windowNumber) }
                 captures.append(c)
-                let scale = madeSharper ? 2 : 1
+                // At the pixels macOS really gave the display (0.5.24, issue #33), not twice the asked size.
+                let px = d.pixels(of: s)
                 Task {
-                    do { try await c.start(width: s.width * scale, height: s.height * scale, hz: hz) } catch {
+                    do { try await c.start(width: px.width, height: px.height, hz: hz) } catch {
                         plog("capture: display \(s.id) did not start: \(error)")
                     }
                 }
@@ -1323,15 +1324,33 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         DispatchQueue.main.asyncAfter(deadline: .now() + (state.steady ? 30 : 20)) { MainActor.assumeIsolated { finish() } }
     }
 
+    /// Starts a new copy of Pocket XR once this one has quit. 0.5.24 (issue #33, a 2019 Intel MacBook Pro: after a
+    /// restart for Text size the screens were clipped and the head was not followed): the new copy was opened before
+    /// this one quit, so for a moment both ran. The new one made its virtual displays while this one's were still
+    /// there (capture can then pick the wrong display, FB17797423 in VirtualDisplays) and reached for the glasses'
+    /// head tracking while this one still held it. A small shell now waits for this process to be gone (30 s at
+    /// most) and opens the new copy after it.
     private func relaunch() {
         quitting = true
         pcScreens.closeAll()
         stopTracking()
         settings?.stop()
-        let open = Process()
-        open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-        open.arguments = ["-n", Bundle.main.bundleURL.path]
-        try? open.run()
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let wait = Process()
+        wait.executableURL = URL(fileURLWithPath: "/bin/sh")
+        // The app's path goes in as an argument, never into the script text.
+        wait.arguments = ["-c", "i=0; while kill -0 \"$1\" 2>/dev/null && [ $i -lt 150 ]; do sleep 0.2; i=$((i+1)); done; "
+                          + "sleep 0.5; /usr/bin/open -n \"$2\"", "pocket-xr-restart", String(pid), Bundle.main.bundleURL.path]
+        do {
+            try wait.run()
+            plog("restart: the new copy opens once this one (pid \(pid)) has quit")
+        } catch {
+            plog("restart: could not wait for this copy to quit (\(error.localizedDescription)); opening the new copy now")
+            let open = Process()
+            open.executableURL = URL(fileURLWithPath: "/usr/bin/open")
+            open.arguments = ["-n", Bundle.main.bundleURL.path]
+            try? open.run()
+        }
         NSApp.terminate(nil)
     }
 

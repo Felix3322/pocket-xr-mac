@@ -16,8 +16,12 @@ final class VirtualDisplays {
     struct Screen {
         let display: CGVirtualDisplay
         let id: CGDirectDisplayID
+        /// Its size in points as asked. What macOS really made is read later ([size], [pixels]): straight after
+        /// apply() its mode reads 1x1 (seen on the Intel Air, 11 Dec 2026).
         let width: Int
         let height: Int
+        /// Whether HiDPI was asked for it: its pixels are then read from its mode (see [pixels]).
+        let hiDPIAsked: Bool
     }
 
     private(set) var screens = [Screen]()
@@ -52,10 +56,39 @@ final class VirtualDisplays {
                 plog("virtual display \(i + 1): its \(width)x\(height) mode was refused")
                 continue
             }
-            screens.append(Screen(display: display, id: display.displayID, width: width, height: height))
-            let now = CGDisplayCopyDisplayMode(display.displayID).map { String(format: "%.0f", $0.refreshRate) } ?? "?"
-            plog("virtual display \(i + 1): id \(display.displayID), \(width)x\(height) at \(hz) Hz asked, \(now) Hz now\(hiDPI ? ", HiDPI" : "")")
+            screens.append(Screen(display: display, id: display.displayID, width: width, height: height, hiDPIAsked: hiDPI))
+            plog("virtual display \(i + 1): id \(display.displayID), \(width)x\(height)\(hiDPI ? " HiDPI" : "") at \(hz) Hz asked")
         }
+    }
+
+    /// [screen]'s mode as macOS has made it, or nil while it is not ready: straight after apply() it reads 1x1.
+    private func realMode(_ screen: Screen) -> CGDisplayMode? {
+        guard let m = CGDisplayCopyDisplayMode(screen.id), m.width >= 16, m.height >= 16, m.pixelWidth >= 16, m.pixelHeight >= 16
+        else { return nil }
+        return m
+    }
+
+    /// [screen]'s size in points as macOS made it, else as asked. 0.5.24 (issue #33): the layout goes by this.
+    func size(of screen: Screen) -> (width: Int, height: Int) {
+        guard let m = realMode(screen) else { return (screen.width, screen.height) }
+        return (m.width, m.height)
+    }
+
+    /// The pixels [screen]'s pictures are captured at: its mode's own pixels, so a display macOS made without HiDPI
+    /// (or at another size) is captured as it is. Until 0.5.24 the capture asked for twice the asked size whenever
+    /// HiDPI was asked for, whatever macOS did. Logs what was asked and what macOS gave.
+    func pixels(of screen: Screen) -> (width: Int, height: Int) {
+        let scale = screen.hiDPIAsked ? 2 : 1
+        guard let m = realMode(screen) else {
+            plog("virtual display \(screen.id): mode not ready, captured at the asked \(screen.width * scale)x\(screen.height * scale)")
+            return (screen.width * scale, screen.height * scale)
+        }
+        let refused = screen.hiDPIAsked && m.pixelWidth < m.width * 2
+        let other = m.width != screen.width || m.height != screen.height
+        plog("virtual display \(screen.id): asked \(screen.width)x\(screen.height)\(screen.hiDPIAsked ? " HiDPI" : ""), macOS gave "
+             + "\(m.width)x\(m.height) points, \(m.pixelWidth)x\(m.pixelHeight) pixels"
+             + (refused ? ", HiDPI refused" : "") + (other ? ", not the size asked" : ""))
+        return (m.pixelWidth, m.pixelHeight)
     }
 
     /// Puts the virtual displays to the right of the Mac's own screen, laid out as the screens look in the glasses
@@ -76,14 +109,16 @@ final class VirtualDisplays {
         let own: CGDirectDisplayID = builtIn ?? real.first ?? CGMainDisplayID()
         let ownWidth = Int(CGDisplayBounds(own).width)
 
-        let grid = DisplayGrid.origins(panels: panels, sizes: screens.map { (width: $0.width, height: $0.height) })
+        // The sizes macOS really made (0.5.24, issue #33), else the asked ones while a mode is not ready.
+        let sizes = screens.map { size(of: $0) }
+        let grid = DisplayGrid.origins(panels: panels, sizes: sizes)
         var wanted: [(id: CGDirectDisplayID, x: Int, y: Int)] = [(id: own, x: 0, y: 0)]
         var right = ownWidth, bottom = 0
         for (i, s) in screens.enumerated() {
             let x = ownWidth + grid[i].x, y = grid[i].y
             wanted.append((id: s.id, x: x, y: y))
-            right = max(right, x + s.width)
-            bottom = max(bottom, y + s.height)
+            right = max(right, x + sizes[i].width)
+            bottom = max(bottom, y + sizes[i].height)
         }
         // Corner to corner with the far end: joined, as macOS wants, with no edge to cross onto it.
         if let g = glasses { wanted.append((id: g, x: right, y: bottom)) }
