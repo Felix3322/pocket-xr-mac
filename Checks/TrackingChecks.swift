@@ -87,7 +87,42 @@ func trackingChecks() {
     trackingFollowSpeedChecks()
     trackingChainHoldChecks()
     trackingDiagnosticsChecks()
+    trackingAngleChecks()
+    trackingLiveViewModeChecks()
     tapChecks()
+}
+
+/// The settings' three angles: heading left positive, pitch up positive and roll right positive.
+private func trackingAngleChecks() {
+    let rolled = Quat(cos(-10 * trackingRad / 2), 0, 0, sin(-10 * trackingRad / 2))
+    let q = (trackingYaw(30) * Quat.aboutX(20 * trackingRad) * rolled).normalized
+    let a = HeadMath.yawPitchRollDeg(q)
+    check(near(a.yaw, 30) && near(a.pitch, 20) && near(a.roll, 10),
+          "the head's 30 deg left, 20 up and 10 right come back: \(a)")
+    let v = HeadMath.yawPitchRollDeg(VitureGen1Protocol.orientation(SIMD3<Double>(12, -5, 30)))
+    check(near(v.yaw, 30) && near(v.pitch, 5) && near(v.roll, 12),
+          "a VITURE pose gives the angles it was built from: \(v)")
+}
+
+/// The live movement view reads the head before Smooth Follow's anchor, so it shows the same turn in every mode.
+private func trackingLiveViewModeChecks() {
+    let body = TrackingRig()
+    body.run(2.5)
+    body.run(0.698, gyro: SIMD3<Double>(0, 1, 0)) // 40 degrees to the left
+    body.run(1.0)
+
+    let smooth = TrackingRig()
+    smooth.options.mode = .smoothFollow
+    smooth.run(2.5)
+    smooth.run(0.698, gyro: SIMD3<Double>(0, 1, 0))
+    smooth.run(1.0)
+
+    let bodyHead: Double = body.pose.headYawPitchRollDeg.yaw
+    let smoothHead: Double = smooth.pose.headYawPitchRollDeg.yaw
+    check(near(bodyHead, 40, 1.0), "Body Anchor's live view shows the head turned 40 deg left (\(bodyHead))")
+    check(near(smoothHead, 40, 1.0), "Smooth Follow's live view shows the same head turn (\(smoothHead))")
+    check(abs(smooth.pose.yawPitchDeg.yaw) < 10,
+          "Smooth Follow still moves the drawn pose to its anchor (\(smooth.pose.yawPitchDeg.yaw))")
 }
 
 private func trackingSettingsChecks() {

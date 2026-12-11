@@ -87,6 +87,19 @@ enum HeadMath {
         let pitch: Double = asin(clamp(f.y, -1, 1)) * degPerRad
         return (yaw, pitch)
     }
+
+    /// Where [q] points and how it is rolled: yaw (left positive), pitch (up positive) and roll (right positive),
+    /// degrees. Once the yaw and pitch are taken out, what is left is a turn about the head's own front, as
+    /// VitureGen1Protocol builds a pose (heading, then pitch, then roll about the front).
+    static func yawPitchRollDeg(_ q: Quat) -> (yaw: Double, pitch: Double, roll: Double) {
+        let yp = yawPitchDeg(q)
+        let flat = (Quat.aboutY(yp.yaw / degPerRad) * Quat.aboutX(yp.pitch / degPerRad)).normalized
+        var d = (flat.conjugate * q).normalized
+        if d.w < 0 { d = Quat(-d.w, -d.x, -d.y, -d.z) }
+        // A head rolled to the right is a turn about the back axis (z) the other way: hence the minus.
+        let roll: Double = -2 * atan2(d.z, d.w) * degPerRad
+        return (yp.yaw, yp.pitch, roll)
+    }
 }
 
 /// The glasses' sample times on the host's clock (Pocket XR 0.5.10).

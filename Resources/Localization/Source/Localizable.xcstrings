@@ -2718,7 +2718,7 @@
       }
     },
     "Head direction": {
-      "comment": "Settings > Space preview: head direction accessibility label.",
+      "comment": "Settings > Head tracking: head direction accessibility label.",
       "localizations": {
         "en": {
           "stringUnit": {
@@ -3648,6 +3648,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aligner"
+          }
+        }
+      }
+    },
+    "Live movement visualisation": {
+      "comment": "Settings > Head tracking: the live movement card.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live movement visualisation"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visualisation des mouvements en direct"
           }
         }
       }
@@ -4757,23 +4774,6 @@
         }
       }
     },
-    "Now": {
-      "comment": "Settings > Head tracking: the live readings card.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Now"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maintenant"
-          }
-        }
-      }
-    },
     "Off": {
       "comment": "Settings value: a light or effect is off.",
       "localizations": {
@@ -5535,6 +5535,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rose"
+          }
+        }
+      }
+    },
+    "Pitch": {
+      "comment": "Settings > Head tracking: pitch reading.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pitch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tangage"
           }
         }
       }
@@ -6589,6 +6606,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faites un clic droit sur une app pour l'épingler ici."
+          }
+        }
+      }
+    },
+    "Roll": {
+      "comment": "Settings > Head tracking: roll reading.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roll"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roulis"
           }
         }
       }
@@ -8752,23 +8786,6 @@
         }
       }
     },
-    "Tilt": {
-      "comment": "Settings > Head tracking: pitch reading.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tilt"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inclinaison"
-          }
-        }
-      }
-    },
     "To do": {
       "comment": "Tour checklist: to do.",
       "localizations": {
@@ -8939,23 +8956,6 @@
         }
       }
     },
-    "Turn": {
-      "comment": "Settings > Head tracking: yaw reading.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turn"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rotation"
-          }
-        }
-      }
-    },
     "Turn Pocket XR on in each list. If macOS asks as well, choose Open System Settings. macOS lets Pocket XR record the screen only after it is reopened: once Screen Recording is on, choose Reopen Pocket XR.": {
       "comment": "Phone hosting: how to allow the permissions.",
       "localizations": {
@@ -9003,23 +9003,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tournez un peu la tête au-delà de l'écran devant vous et la rangée glisse dans ce sens. Fonctionne en Suivi fluide et en mode Steady, pas en Ancrage au corps, où les écrans restent déjà en place."
-          }
-        }
-      }
-    },
-    "Turned %1$@, tilted %2$@": {
-      "comment": "Settings > Space preview: head yaw and pitch.",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turned %1$@, tilted %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tournée de %1$@, inclinée de %2$@"
           }
         }
       }
@@ -9768,6 +9751,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Famille XREAL Air et autres modèles VITURE"
+          }
+        }
+      }
+    },
+    "Yaw": {
+      "comment": "Settings > Head tracking: yaw reading.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaw"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacet"
+          }
+        }
+      }
+    },
+    "Yaw %1$@, pitch %2$@, roll %3$@": {
+      "comment": "Settings > Head tracking: head yaw, pitch and roll.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yaw %1$@, pitch %2$@, roll %3$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lacet %1$@, tangage %2$@, roulis %3$@"
           }
         }
       }

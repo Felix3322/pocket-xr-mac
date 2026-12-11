@@ -844,6 +844,10 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             let yp = pose.yawPitchDeg
             state.yawDeg = yp.yaw
             state.pitchDeg = yp.pitch
+            let head = pose.headYawPitchRollDeg
+            state.headYawDeg = head.yaw
+            state.headPitchDeg = head.pitch
+            state.headRollDeg = head.roll
         } else {
             fusedRate = RateMeter()
             state.trackingOn = false
