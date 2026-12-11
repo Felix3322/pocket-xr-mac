@@ -112,7 +112,7 @@ struct SettingsSpacePane: View {
             SettingsDivider()
             SettingsRow(
                 String(localized: "Recentre", comment: "Settings > Space: recentre row and button."),
-                note: String(localized: "Brings the screens in front of where you are looking now.", comment: "Settings > Space: what Recentre does.")
+                note: String(localized: "Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level.", comment: "Settings > Space: what Recentre does.")
             ) {
                 SettingsButton(String(localized: "Recentre", comment: "Settings > Space: recentre button."), symbol: "scope", kind: .primary) {
                     actions.target?.recentre()
@@ -562,12 +562,6 @@ struct SettingsTrackingPane: View {
                 )
                 SettingsNote(String(localized: "How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.", comment: "Settings > Head tracking: what the Smooth Follow speed does."))
             }
-            SettingsDivider()
-            SettingsToggleRow(
-                String(localized: "Recentre follows head tilt", comment: "Settings > Head tracking: recentre follows head tilt."),
-                note: String(localized: "Recentre with your head more than 15 degrees up or down puts the screens where you look.", comment: "Settings > Head tracking: what recentre follows head tilt does."),
-                isOn: $store.s.recentreFollowsTilt
-            )
             SettingsDivider()
             SettingsToggleRow(
                 String(localized: "Head scroll", comment: "Settings > Head tracking: head scroll switch."),

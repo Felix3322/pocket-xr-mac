@@ -6202,6 +6202,23 @@
         }
       }
     },
+    "Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level.": {
+      "comment": "Settings > Space: what Recentre does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Place le milieu de l'écran que vous regardez au centre de la vue, en lacet et tangage, écran à niveau."
+          }
+        }
+      }
+    },
     "Putting the glasses back…": {
       "comment": "Menu status: restoring the glasses' settings while quitting.",
       "localizations": {

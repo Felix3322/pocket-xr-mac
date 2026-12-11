@@ -239,8 +239,6 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
     /// Smooth Follow's speed, percent: how fast the screens come back in front of the head. 100 is the usual
     /// speed; 1 is a hundred times slower. No effect in Body Anchor.
     public var followSpeed = 100.0
-    /// Recentre with the head more than 15 degrees up or down puts the screens where you look.
-    public var recentreFollowsTilt = true
     public var drawSmoothing = true
     public var stillLock = true
     /// The glasses' display delay the pose is predicted across, milliseconds.
@@ -481,7 +479,6 @@ public struct SpaceSettings: Codable, Equatable, Sendable {
         headTracking = try c.decodeIfPresent(Bool.self, forKey: .headTracking) ?? d.headTracking
         trackingMode = try c.decodeIfPresent(TrackingMode.self, forKey: .trackingMode) ?? d.trackingMode
         followSpeed = try c.decodeIfPresent(Double.self, forKey: .followSpeed) ?? d.followSpeed
-        recentreFollowsTilt = try c.decodeIfPresent(Bool.self, forKey: .recentreFollowsTilt) ?? d.recentreFollowsTilt
         drawSmoothing = try c.decodeIfPresent(Bool.self, forKey: .drawSmoothing) ?? d.drawSmoothing
         stillLock = try c.decodeIfPresent(Bool.self, forKey: .stillLock) ?? d.stillLock
         displayDelayMs = try c.decodeIfPresent(Double.self, forKey: .displayDelayMs) ?? d.displayDelayMs

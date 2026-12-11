@@ -40,9 +40,6 @@ public final class HeadFusion: @unchecked Sendable {
     static let restRun = 4
     static let restGain = 0.5
     static let firstRecentreS = 5.0
-    /// A recentre that follows the head's tilt takes its pitch as straight ahead only past this, degrees (Pocket XR's
-    /// FusionSettings.recentreTiltMinDeg).
-    public static let recentreTiltMinDeg = 15.0
     /// Looking nearly straight up or down, the forward's heading is noise: the head's right side gives it instead.
     static let nearVerticalDeg = 80.0
 
@@ -62,11 +59,7 @@ public final class HeadFusion: @unchecked Sendable {
     private var gMag: Double?
     private var wantRecentre = true
     private var recentreYaw = 0.0
-    // The pitch the last recentre took as straight ahead, radians (0 on the horizon), and whether the recentre that
-    // waits was asked for by the user (it decides the pitch again) or is the fusion's own (it keeps the pitch).
-    private var refPitch = 0.0
-    private var recentreSetsTilt = false
-    private var recentreFollowsTilt = false
+    private var recentrePitch: Double?
     private var clock = ImuClock()
     private var newest: HeadSample?
     private var sink: ((HeadSample) -> Void)?
@@ -74,11 +67,6 @@ public final class HeadFusion: @unchecked Sendable {
 
     /// Recentres made so far (the first sample's and the one when the bias is first known count too).
     public private(set) var recentres = 0
-    /// The pitch the last recentre took as straight ahead, degrees up; 0 on the horizon.
-    public var recentrePitchDeg: Double {
-        lock.lock(); defer { lock.unlock() }
-        return refPitch * 180 / .pi
-    }
 
     public private(set) var count = 0
     public private(set) var biasReady = false
@@ -172,17 +160,11 @@ public final class HeadFusion: @unchecked Sendable {
         return true
     }
 
-    /// Makes the head's heading straight ahead (the lock is held). A recentre the user asked for with the head more
-    /// than recentreTiltMinDeg up or down takes that pitch as straight ahead too, never the roll (Pocket XR 1.2.13);
-    /// the fusion's own recentres keep the pitch the last one took.
+    /// Recentres the heading, and with a target pitch the whole screen (roll zero). Without a target pitch only the
+    /// heading is recentred, keeping the room level with gravity. The lock is held.
     private func applyRecentre() {
         let f = q.rotate(SIMD3(0, 0, -1))
         let headPitch = asin(min(1.0, max(-1.0, f.y)))
-        if recentreSetsTilt {
-            let past = abs(headPitch) > Self.recentreTiltMinDeg * Double.pi / 180
-            refPitch = (recentreFollowsTilt && past) ? headPitch : 0
-            recentreSetsTilt = false
-        }
         var yaw = q.yaw
         if abs(headPitch) >= Self.nearVerticalDeg * Double.pi / 180 {
             // up x right: where the head faces along the floor.
@@ -190,8 +172,12 @@ public final class HeadFusion: @unchecked Sendable {
             let sideLength = (r.z * r.z + r.x * r.x).squareRoot()
             if sideLength >= 0.2 { yaw = atan2(-r.z, r.x) }
         }
-        let turn = Quat.aboutY(yaw - recentreYaw)
-        ref = refPitch == 0 ? turn : (turn * Quat.aboutX(refPitch)).normalized
+        if let targetPitch = recentrePitch {
+            let target = (Quat.aboutY(recentreYaw) * Quat.aboutX(targetPitch)).normalized
+            ref = (q * target.conjugate).normalized
+        } else {
+            ref = Quat.aboutY(yaw - recentreYaw)
+        }
         recentres += 1
     }
 
@@ -241,14 +227,12 @@ public final class HeadFusion: @unchecked Sendable {
         q = Quat(cos(ang / 2), axis.x * k, 0, axis.z * k).normalized
     }
 
-    /// The head's heading becomes straight ahead, with the view turned [yawDeg] (left positive), so the panels' middle
-    /// comes in front of the head. With [followTilt] and the head more than recentreTiltMinDeg up or down, the head's
-    /// pitch becomes straight ahead too, so the screens come to where the head looks. Takes effect with the next sample.
-    public func recentre(yawDeg: Double = 0, followTilt: Bool = false) {
+    /// Recentres the heading. When [pitchDeg] is given, the whole target screen is centred, roll zero; without it,
+    /// only the heading is recentred and the room stays level with gravity. Takes effect with the next sample.
+    public func recentre(yawDeg: Double = 0, pitchDeg: Double? = nil) {
         lock.lock(); defer { lock.unlock() }
         recentreYaw = yawDeg * .pi / 180
-        recentreFollowsTilt = followTilt
-        recentreSetsTilt = true
+        recentrePitch = pitchDeg.map { $0 * .pi / 180 }
         wantRecentre = true
     }
 

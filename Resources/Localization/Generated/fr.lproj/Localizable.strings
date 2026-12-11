@@ -726,6 +726,8 @@
 	<string>Placer le pointeur sur l'écran de ce Mac</string>
 	<key>Puts the box back in the middle of the picture, a little low.</key>
 	<string>Remet le cadre au milieu de l'image, un peu bas.</string>
+	<key>Puts the middle of the screen you are looking at in the centre of the view, in yaw and pitch, with the screen level.</key>
+	<string>Place le milieu de l'écran que vous regardez au centre de la vue, en lacet et tangage, écran à niveau.</string>
 	<key>Putting the glasses back…</key>
 	<string>Restauration des réglages des lunettes…</string>
 	<key>Quick pointer</key>
