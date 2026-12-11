@@ -926,6 +926,8 @@
 	<string>That is not a Pocket XR settings file.</string>
 	<key>That's the tour. Here is what is still to do:</key>
 	<string>That's the tour. Here is what is still to do:</string>
+	<key>The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.</key>
+	<string>The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.</string>
 	<key>The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.</key>
 	<string>The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.</string>
 	<key>The camera could not be opened</key>
@@ -1130,10 +1132,14 @@ Glasses on your phone? Open PC screens from Pocket XR on the phone; to show this
 	<string>Works</string>
 	<key>Works on a Mac: 3D and head tracking.</key>
 	<string>Works on a Mac: 3D and head tracking.</string>
+	<key>Works on a Mac: 3D, and head tracking with the USB HID switch above.</key>
+	<string>Works on a Mac: 3D, and head tracking with the USB HID switch above.</string>
 	<key>Works with the XREAL Aura. The One series has not been tried on a Mac yet.</key>
 	<string>Works with the XREAL Aura. The One series has not been tried on a Mac yet.</string>
 	<key>XREAL Air family and VITURE</key>
 	<string>XREAL Air family and VITURE</string>
+	<key>XREAL Air family and other VITURE models</key>
+	<string>XREAL Air family and other VITURE models</string>
 	<key>You can install it yourself from moonlight-stream.org.</key>
 	<string>You can install it yourself from moonlight-stream.org.</string>
 	<key>You're set</key>

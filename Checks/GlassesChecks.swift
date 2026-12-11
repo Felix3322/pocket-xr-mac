@@ -341,11 +341,39 @@ private func capabilityChecks() {
     let beast1201: Glasses? = found(Glasses.vitureBeast1201, classes: [0x03], vendor: Glasses.viture)
     check(beast1201?.isBeast == true && beast1201?.hidImu == true && beast1201?.steadyCapable == false, "the VITURE Beast 0x1201: USB HID, no Steady mode")
     check(beast1201.map { $0.axes == .one } ?? false, "the Beast 0x1201 sends x right, y down, z front")
-    let otherViture = UsbDeviceInfo(vendor: Glasses.viture, product: 0x1301, interfaceClasses: [0x03], name: "")
+    // The VITURE Pro 2 (35CA:1301): VITURE's second generation beside the Beast, one HID interface, the same reader.
+    let pro2: Glasses? = found(Glasses.viturePro2, classes: [0x03], vendor: Glasses.viture)
+    check(pro2?.name == "VITURE Pro 2" && pro2?.family == .viture && pro2?.isVitureGen2 == true, "the VITURE Pro 2 is found as a second generation VITURE")
+    check(pro2?.isBeast == false && pro2?.hidImu == true && pro2?.steadyCapable == false, "the Pro 2 is not a Beast, reads over USB HID, and has no Steady mode")
+    check(pro2?.trackingOnMac == false, "the Pro 2 needs the experimental USB HID switch, like other VITURE models")
+    check(pro2.map { $0.axes == .viturePro2 } ?? false, "the Pro 2 starts with x left, y back, z up")
+    check(VitureImuProtocol.imuInterface(Glasses.viturePro2) == 0, "the Pro 2's motion is on HID interface 0")
+    check(VitureImuProtocol.imuInterface(Glasses.vitureBeast) == 5, "the Beast's motion is on HID interface 5")
+    check(VitureImuProtocol.imuInterface(0x9999) == nil, "an unknown VITURE model's interface is not assumed")
+    let otherViture = UsbDeviceInfo(vendor: Glasses.viture, product: 0x9999, interfaceClasses: [0x03], name: "")
     let beastFirst: Glasses? = found(0x1201, classes: [0x03], vendor: Glasses.viture, extra: [otherViture])
     check(beastFirst?.product == 0x1201, "the Beast 0x1201 is picked over another VITURE id")
+    let pro2First: Glasses? = found(0x9999, classes: [0x03], vendor: Glasses.viture,
+                                    extra: [UsbDeviceInfo(vendor: Glasses.viture, product: Glasses.viturePro2,
+                                                         interfaceClasses: [0x03], name: "")])
+    check(pro2First?.product == Glasses.viturePro2, "the Pro 2 is picked over an unknown VITURE companion")
+    let pro2WithMic: Glasses? = found(Glasses.vitureMicrophone, classes: [0x03], vendor: Glasses.viture,
+                                      extra: [UsbDeviceInfo(vendor: Glasses.viture, product: Glasses.viturePro2,
+                                                           interfaceClasses: [0x03], name: "")])
+    check(pro2WithMic?.product == Glasses.viturePro2, "the Pro 2 is picked over its microphone")
     check(Glasses.isBeastProduct(0x1211) && Glasses.isBeastProduct(0x1201) && !Glasses.isBeastProduct(0x1301) && !Glasses.isBeastProduct(Glasses.vitureMicrophone), "the Beast's ids are 0x1211 and 0x1201")
-    let viture: Glasses? = found(0x1301, classes: [0x03], vendor: Glasses.viture)
+    // Only the Pro 2 is named by Pocket XR; other VITURE models keep the USB name, which can tell a Luma from a
+    // Luma XR (0x1131 is both).
+    let namedLuma: Glasses? = Glasses.detect([
+        UsbDeviceInfo(vendor: Glasses.viture, product: 0x1131, interfaceClasses: [0x03], name: "VITURE Luma XR")
+    ])
+    check(namedLuma?.name == "VITURE Luma XR", "another VITURE model keeps its USB name")
+    let namedPro2: Glasses? = Glasses.detect([
+        UsbDeviceInfo(vendor: Glasses.viture, product: Glasses.viturePro2, interfaceClasses: [0x03], name: "USB name")
+    ])
+    check(namedPro2?.name == "VITURE Pro 2", "the Pro 2 takes its own name over the USB name")
+    let viture: Glasses? = found(0x9999, classes: [0x03], vendor: Glasses.viture)
+    check(viture?.name == "VITURE glasses", "a VITURE model with no USB name falls back to VITURE glasses")
     check(viture?.hidImu == true && (viture.map { $0.axes == .aura } ?? false), "other VITURE glasses: as the sensor sends")
 
     // Other XREAL glasses with a network interface are taken as One family for tracking, but get no settings sent.
