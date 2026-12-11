@@ -275,10 +275,13 @@ final class HidImuReader: @unchecked Sendable {
                 return a.usagePage > b.usagePage
             }
         }
-        // VITURE: the Beast's motion sensor is interface 5; other models are tried interface by interface.
+        // VITURE: the Beast's motion sensor is interface 5, the Pro 2's is interface 0; other models are tried
+        // interface by interface.
         return found.sorted { (a: HidCandidate, b: HidCandidate) -> Bool in
-            let fa: Bool = Glasses.isBeastProduct(a.product) && a.interface == VitureImuProtocol.beastImuInterface
-            let fb: Bool = Glasses.isBeastProduct(b.product) && b.interface == VitureImuProtocol.beastImuInterface
+            let wa: Int? = VitureImuProtocol.imuInterface(a.product)
+            let wb: Int? = VitureImuProtocol.imuInterface(b.product)
+            let fa: Bool = wa != nil && a.interface == wa
+            let fb: Bool = wb != nil && b.interface == wb
             if fa != fb { return fa }
             return (a.interface ?? 1000) < (b.interface ?? 1000)
         }

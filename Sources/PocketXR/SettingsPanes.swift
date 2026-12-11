@@ -791,7 +791,7 @@ struct SettingsGlassesPane: View {
         SettingsCard(String(localized: "Experimental", comment: "Settings > Glasses: experimental card title.")) {
             SettingsToggleRow(
                 String(localized: "Head tracking for XREAL Air and VITURE (USB HID)", comment: "Settings > Glasses: experimental USB HID head tracking switch."),
-                note: String(localized: "Untested on a Mac. macOS may ask you to allow Input Monitoring.", comment: "Settings > Glasses: warning for experimental head tracking."),
+                note: String(localized: "The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.", comment: "Settings > Glasses: warning for experimental head tracking, including the VITURE Pro 2."),
                 isOn: $store.s.hidTracking
             )
         }
@@ -835,8 +835,15 @@ struct SettingsSupportCard: View {
             }
             SettingsDivider()
             SettingsRow(
-                String(localized: "XREAL Air family and VITURE", comment: "Settings > Glasses: Air family and VITURE support row."),
-                note: String(localized: "Head tracking with the experimental switch above. Untested on a Mac.", comment: "Settings > Glasses: what is known about the Air family and VITURE.")
+                "VITURE Pro 2 XR",
+                note: String(localized: "Works on a Mac: 3D, and head tracking with the USB HID switch above.", comment: "Settings > Glasses: what works with the VITURE Pro 2.")
+            ) {
+                SettingsChip(String(localized: "Works", comment: "Settings > Glasses: a feature works."), lit: true)
+            }
+            SettingsDivider()
+            SettingsRow(
+                String(localized: "XREAL Air family and other VITURE models", comment: "Settings > Glasses: Air family and other VITURE support row."),
+                note: String(localized: "Head tracking with the experimental switch above. Untested on a Mac.", comment: "Settings > Glasses: what is known about the Air family and other VITURE models.")
             ) {
                 SettingsChip(String(localized: "Experimental", comment: "Settings > Glasses: experimental support."))
             }

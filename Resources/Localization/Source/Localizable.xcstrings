@@ -7936,6 +7936,23 @@
         }
       }
     },
+    "The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring.": {
+      "comment": "Settings > Glasses: warning for experimental head tracking, including the VITURE Pro 2.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The VITURE Pro 2 needs this switch too. Other Air and VITURE models are untested on a Mac. macOS may ask you to allow Input Monitoring."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La VITURE Pro 2 a aussi besoin de cet interrupteur. Les autres modèles Air et VITURE n'ont pas été testés sur un Mac. macOS peut vous demander d'autoriser la Surveillance de l'entrée."
+          }
+        }
+      }
+    },
     "The air trackpad, with a camera that faces you, has not been tried yet either. Lighting and the camera's angle matter: have the light on your hand, not behind it, and turn the camera until your hand sits in the box.": {
       "comment": "Settings > Hands: air trackpad lighting advice.",
       "localizations": {
@@ -9653,6 +9670,23 @@
         }
       }
     },
+    "Works on a Mac: 3D, and head tracking with the USB HID switch above.": {
+      "comment": "Settings > Glasses: what works with the VITURE Pro 2.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works on a Mac: 3D, and head tracking with the USB HID switch above."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionne sur un Mac : 3D, et suivi de la tête avec l'interrupteur USB HID ci-dessus."
+          }
+        }
+      }
+    },
     "Works with the XREAL Aura. The One series has not been tried on a Mac yet.": {
       "comment": "Tour: Steady mode support.",
       "localizations": {
@@ -9683,6 +9717,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Famille XREAL Air et VITURE"
+          }
+        }
+      }
+    },
+    "XREAL Air family and other VITURE models": {
+      "comment": "Settings > Glasses: Air family and other VITURE support row.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "XREAL Air family and other VITURE models"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Famille XREAL Air et autres modèles VITURE"
           }
         }
       }
