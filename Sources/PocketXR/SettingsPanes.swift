@@ -548,6 +548,18 @@ struct SettingsTrackingPane: View {
                     mode.localizedTitle
                 }
             }
+            if store.s.trackingMode == .smoothFollow {
+                SettingsDivider()
+                SettingsSliderRow(
+                    String(localized: "Smooth Follow speed", comment: "Settings > Head tracking: how fast Smooth Follow brings the screens back in front."),
+                    value: $store.s.followSpeed,
+                    range: SpaceSettings.followSpeedRange,
+                    step: 1,
+                    valueText: "\(Int(store.s.followSpeed.rounded()))%",
+                    enabled: store.s.headTracking && !state.steady
+                )
+                SettingsNote(String(localized: "How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.", comment: "Settings > Head tracking: what the Smooth Follow speed does."))
+            }
             SettingsDivider()
             SettingsToggleRow(
                 String(localized: "Recentre follows head tilt", comment: "Settings > Head tracking: recentre follows head tilt."),

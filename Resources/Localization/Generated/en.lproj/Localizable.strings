@@ -360,6 +360,8 @@
 	<string>Holds the screens exactly still while your head is still.</string>
 	<key>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</key>
 	<string>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</string>
+	<key>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</key>
+	<string>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</string>
 	<key>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</key>
 	<string>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</string>
 	<key>How much depth</key>
@@ -864,6 +866,8 @@
 	<string>Smaller</string>
 	<key>Smooth Follow</key>
 	<string>Smooth Follow</string>
+	<key>Smooth Follow speed</key>
+	<string>Smooth Follow speed</string>
 	<key>So your phone can reach this Mac from anywhere, over Tailscale or the like, without waking it. While plugged in, this Mac does not sleep when left idle; its screen still can. Uses some power. Closing a MacBook's lid still sleeps it, unless a display is connected. On battery it sleeps as usual.</key>
 	<string>So your phone can reach this Mac from anywhere, over Tailscale or the like, without waking it. While plugged in, this Mac does not sleep when left idle; its screen still can. Uses some power. Closing a MacBook's lid still sleeps it, unless a display is connected. On battery it sleeps as usual.</string>
 	<key>Soft</key>

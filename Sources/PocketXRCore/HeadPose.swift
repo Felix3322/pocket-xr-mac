@@ -11,6 +11,8 @@ public struct TrackingOptions: Equatable, Sendable {
     public var displayDelayMs: Double
     public var recentreFollowsTilt: Bool
     public var headScroll: Bool
+    /// Smooth Follow's speed, percent (1 to 100): how fast the screens come back in front of the head.
+    public var followSpeed: Double
 
     public init(_ s: SpaceSettings) {
         headTracking = s.headTracking
@@ -20,6 +22,7 @@ public struct TrackingOptions: Equatable, Sendable {
         displayDelayMs = s.displayDelayMs
         recentreFollowsTilt = s.recentreFollowsTilt
         headScroll = s.headScroll
+        followSpeed = s.followSpeed
     }
 }
 
@@ -233,7 +236,11 @@ public final class HeadPose: @unchecked Sendable {
         heldNow = restLock.locked
 
         let following: Bool = options.mode == .smoothFollow
-        follow.rate = options.headScroll ? HeadScroll.followRate : FollowAnchor.followRate
+        let percent: Double = options.followSpeed.isFinite
+            ? HeadMath.clamp(options.followSpeed, SpaceSettings.followSpeedRange.lowerBound, SpaceSettings.followSpeedRange.upperBound)
+            : 100
+        let usualRate: Double = options.headScroll ? HeadScroll.followRate : FollowAnchor.followRate
+        follow.rate = usualRate * percent / 100
         // Head scroll slides the row itself, so it needs no screen to settle on.
         follow.stopsDeg = options.headScroll ? [] : followStops
         if let f = followFocus {

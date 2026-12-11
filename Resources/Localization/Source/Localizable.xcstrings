@@ -3091,6 +3091,23 @@
         }
       }
     },
+    "How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.": {
+      "comment": "Settings > Head tracking: what the Smooth Follow speed does.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À quelle vitesse le Suivi fluide ramène les écrans devant vous. 100 % est la vitesse habituelle ; en dessous, plus lent."
+          }
+        }
+      }
+    },
     "How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.": {
       "comment": "Settings > Help: what Screens for your phone means.",
       "localizations": {
@@ -7371,6 +7388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suivi fluide"
+          }
+        }
+      }
+    },
+    "Smooth Follow speed": {
+      "comment": "Settings > Head tracking: how fast Smooth Follow brings the screens back in front.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smooth Follow speed"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse du Suivi fluide"
           }
         }
       }

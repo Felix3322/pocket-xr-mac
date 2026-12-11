@@ -84,6 +84,7 @@ func trackingChecks() {
     trackingChainStillChecks()
     trackingChainRecentreChecks()
     trackingChainFollowChecks()
+    trackingFollowSpeedChecks()
     trackingChainHoldChecks()
     trackingDiagnosticsChecks()
     tapChecks()
@@ -94,6 +95,7 @@ private func trackingSettingsChecks() {
     let d = TrackingOptions(s)
     check(d.headTracking && d.mode == .bodyAnchor && d.drawSmoothing && d.stillLock, "the default settings track, smooth and hold")
     check(d.displayDelayMs == 8 && d.recentreFollowsTilt && !d.headScroll, "the default delay, tilt and Head scroll")
+    check(d.followSpeed == 100, "the usual Smooth Follow speed by default")
     s.headTracking = false
     s.trackingMode = .smoothFollow
     s.drawSmoothing = false
@@ -101,9 +103,11 @@ private func trackingSettingsChecks() {
     s.displayDelayMs = 12
     s.recentreFollowsTilt = false
     s.headScroll = true
+    s.followSpeed = 25
     let o = TrackingOptions(s)
     check(!o.headTracking && o.mode == .smoothFollow && !o.drawSmoothing && !o.stillLock, "the switches are carried over")
     check(o.displayDelayMs == 12 && !o.recentreFollowsTilt && o.headScroll, "the delay, tilt and Head scroll are carried over")
+    check(o.followSpeed == 25, "the Smooth Follow speed is carried over")
     check(o != d, "options compare by value")
 }
 
@@ -519,6 +523,31 @@ private func trackingChainFollowChecks() {
     scroll.options.headScroll = false
     scroll.run(0.1)
     check(scroll.pose.scrollYawDeg == 0, "Head scroll turned off shifts nothing")
+}
+
+/// Smooth Follow's speed: 100% keeps its usual return, 1% comes back a hundred times slower, Body Anchor is untouched.
+private func trackingFollowSpeedChecks() {
+    func drawnYaw(speed: Double, mode: TrackingMode = .smoothFollow) -> Double {
+        let rig = TrackingRig()
+        rig.options.mode = mode
+        rig.options.followSpeed = speed
+        rig.run(2.5)
+        rig.run(0.5, gyro: SIMD3<Double>(0, 60 * trackingRad, 0)) // 30 degrees to the left
+        rig.run(0.25)
+        return rig.pose.yawPitchDeg.yaw
+    }
+    let verySlow = drawnYaw(speed: 1)
+    let slow = drawnYaw(speed: 10)
+    let half = drawnYaw(speed: 50)
+    let usual = drawnYaw(speed: 100)
+    check(verySlow > slow + 1 && slow > half + 3 && half > usual + 2,
+          "1% comes back slower than 10%, 10% slower than 50%, and 50% slower than 100% (\(verySlow), \(slow), \(half), \(usual) deg left)")
+
+    // Body Anchor keeps the screens in the room whatever the speed.
+    let bodySlow = drawnYaw(speed: 10, mode: .bodyAnchor)
+    let bodyUsual = drawnYaw(speed: 100, mode: .bodyAnchor)
+    check(near(bodySlow, 30, 1.5) && near(bodySlow, bodyUsual, 0.5),
+          "Body Anchor ignores the Smooth Follow speed (\(bodySlow) and \(bodyUsual) deg left)")
 }
 
 private func trackingChainHoldChecks() {

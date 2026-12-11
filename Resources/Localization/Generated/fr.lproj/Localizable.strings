@@ -360,6 +360,8 @@
 	<string>Maintient les écrans parfaitement immobiles quand votre tête est immobile.</string>
 	<key>How far ahead Pocket XR works out where your head will be, to make up for the time the glasses take to show a frame.</key>
 	<string>De combien Pocket XR anticipe la position de votre tête pour compenser le temps que les lunettes mettent à afficher une image.</string>
+	<key>How fast Smooth Follow brings the screens back in front. 100% is the usual speed; below is slower.</key>
+	<string>À quelle vitesse le Suivi fluide ramène les écrans devant vous. 100 % est la vitesse habituelle ; en dessous, plus lent.</string>
 	<key>How many of this Mac's screens Pocket XR on your phone can show at once. Changes at once; a screen your phone is showing stays until it closes it.</key>
 	<string>Combien d'écrans de ce Mac Pocket XR sur votre téléphone peut afficher à la fois. Le changement est immédiat ; un écran déjà affiché sur votre téléphone reste jusqu'à sa fermeture.</string>
 	<key>How much depth</key>
@@ -864,6 +866,8 @@
 	<string>Plus petit</string>
 	<key>Smooth Follow</key>
 	<string>Suivi fluide</string>
+	<key>Smooth Follow speed</key>
+	<string>Vitesse du Suivi fluide</string>
 	<key>So your phone can reach this Mac from anywhere, over Tailscale or the like, without waking it. While plugged in, this Mac does not sleep when left idle; its screen still can. Uses some power. Closing a MacBook's lid still sleeps it, unless a display is connected. On battery it sleeps as usual.</key>
 	<string>Pour que votre téléphone puisse joindre ce Mac de partout, via Tailscale ou équivalent, sans le réveiller. Branché, ce Mac ne s'endort pas quand il est inactif ; son écran peut encore s'éteindre. Consomme un peu d'énergie. Fermer le capot d'un MacBook l'endort quand même, sauf si un écran est connecté. Sur batterie, il s'endort normalement.</string>
 	<key>Soft</key>
