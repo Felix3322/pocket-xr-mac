@@ -16,8 +16,11 @@ final class VirtualDisplays {
     struct Screen {
         let display: CGVirtualDisplay
         let id: CGDirectDisplayID
+        /// Its size in points as macOS made it, which can differ from the size asked (read after apply).
         let width: Int
         let height: Int
+        /// Whether HiDPI was asked for it: its pixels are then read from its mode (see [pixels]).
+        let hiDPIAsked: Bool
     }
 
     private(set) var screens = [Screen]()
@@ -52,10 +55,32 @@ final class VirtualDisplays {
                 plog("virtual display \(i + 1): its \(width)x\(height) mode was refused")
                 continue
             }
-            screens.append(Screen(display: display, id: display.displayID, width: width, height: height))
-            let now = CGDisplayCopyDisplayMode(display.displayID).map { String(format: "%.0f", $0.refreshRate) } ?? "?"
-            plog("virtual display \(i + 1): id \(display.displayID), \(width)x\(height) at \(hz) Hz asked, \(now) Hz now\(hiDPI ? ", HiDPI" : "")")
+            // 0.5.24 (issue #33, Intel MacBook Pro 2019 with Text size 125%: clipped screens): the size and HiDPI that
+            // macOS really gave are read back, not assumed. The layout and the capture go by these.
+            let mode = CGDisplayCopyDisplayMode(display.displayID)
+            let gotW = mode.map { Int($0.width) } ?? width, gotH = mode.map { Int($0.height) } ?? height
+            let pxW = mode.map { $0.pixelWidth } ?? width * (hiDPI ? 2 : 1)
+            let pxH = mode.map { $0.pixelHeight } ?? height * (hiDPI ? 2 : 1)
+            screens.append(Screen(display: display, id: display.displayID, width: gotW > 0 ? gotW : width,
+                                  height: gotH > 0 ? gotH : height, hiDPIAsked: hiDPI))
+            let now = mode.map { String(format: "%.0f", $0.refreshRate) } ?? "?"
+            plog("virtual display \(i + 1): id \(display.displayID), \(width)x\(height)\(hiDPI ? " HiDPI" : "") at \(hz) Hz asked; "
+                 + "macOS gave \(gotW)x\(gotH) points, \(pxW)x\(pxH) pixels, \(now) Hz"
+                 + (mode == nil ? " (mode not readable yet)" : "")
+                 + (hiDPI && mode != nil && pxW < gotW * 2 ? ", HiDPI refused" : "")
+                 + (mode != nil && (gotW != width || gotH != height) ? ", not the size asked" : ""))
         }
+    }
+
+    /// The pixels [screen]'s pictures are captured at: its mode's own pixels now, so a display macOS made without HiDPI
+    /// (or at another size) is captured as it is. Until 0.5.24 the capture asked for twice the asked size whenever
+    /// HiDPI was asked for, whatever macOS did.
+    func pixels(of screen: Screen) -> (width: Int, height: Int) {
+        if let m = CGDisplayCopyDisplayMode(screen.id), m.pixelWidth > 0, m.pixelHeight > 0 {
+            return (m.pixelWidth, m.pixelHeight)
+        }
+        let scale = screen.hiDPIAsked ? 2 : 1
+        return (screen.width * scale, screen.height * scale)
     }
 
     /// Puts the virtual displays to the right of the Mac's own screen, laid out as the screens look in the glasses
