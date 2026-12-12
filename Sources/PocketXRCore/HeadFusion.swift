@@ -52,6 +52,8 @@ public final class HeadFusion: @unchecked Sendable {
     /// sensor sits tilted in the frame, such as the XBX A01+: 40 to 50 degrees nose down while the head is level,
     /// 11 Dec 2026).
     private var mount = Quat.identity
+    /// The head's orientation the next recentre is taken from, when not the newest (recentre(from:)).
+    private var recentreFrom: Quat?
     private var ref = Quat.identity // the recentre
     private var lastTs: UInt64?
     private var firstTs: UInt64 = 0
@@ -167,7 +169,10 @@ public final class HeadFusion: @unchecked Sendable {
     /// Recentres the heading, and with a target pitch the whole screen (roll zero). Without a target pitch only the
     /// heading is recentred, keeping the room level with gravity. The lock is held.
     private func applyRecentre() {
-        let head = (q * mount).normalized
+        // The head as it was when the recentre was asked for, when that was given (a press of the glasses' own
+        // button moves the glasses while it is held); else as it is now.
+        let head = recentreFrom ?? (q * mount).normalized
+        recentreFrom = nil
         let f = head.rotate(SIMD3(0, 0, -1))
         let headPitch = asin(min(1.0, max(-1.0, f.y)))
         var yaw = head.yaw
@@ -234,8 +239,9 @@ public final class HeadFusion: @unchecked Sendable {
 
     /// Recentres the heading. When [pitchDeg] is given, the whole target screen is centred, roll zero; without it,
     /// only the heading is recentred and the room stays level with gravity. Takes effect with the next sample.
-    public func recentre(yawDeg: Double = 0, pitchDeg: Double? = nil) {
+    public func recentre(yawDeg: Double = 0, pitchDeg: Double? = nil, from head: Quat? = nil) {
         lock.lock(); defer { lock.unlock() }
+        recentreFrom = head.flatMap { HeadMath.isFinite($0) ? $0.normalized : nil }
         recentreYaw = yawDeg * .pi / 180
         recentrePitch = pitchDeg.map { $0 * .pi / 180 }
         wantRecentre = true
@@ -252,6 +258,13 @@ public final class HeadFusion: @unchecked Sendable {
     public func setSampleSink(_ receiver: ((HeadSample) -> Void)?) {
         lock.lock(); defer { lock.unlock() }
         sink = receiver
+    }
+
+    /// The head's orientation in the world the fusion keeps (gravity up, heading from where it started), before any
+    /// recentre: what a later recentre can be taken from (recentre(from:)).
+    public func worldOrientation() -> Quat {
+        lock.lock(); defer { lock.unlock() }
+        return (q * mount).normalized
     }
 
     /// How the head sits on the sensor (identity: as the sensor reads). See levelMount.

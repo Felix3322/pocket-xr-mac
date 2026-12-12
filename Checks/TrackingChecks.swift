@@ -487,6 +487,19 @@ private func trackingChainRecentreChecks() {
     unlevelled.pose.setMount(.identity)
     check(near(unlevelled.pose.yawPitchDeg.pitch, -30, 1), "an identity mount reads the sensor as it is (\(unlevelled.pose.yawPitchDeg.pitch))")
 
+    // A recentre taken from an earlier moment (the glasses' X going down): a press that turned the glasses 5 degrees
+    // before the recentre is made does not count, so the head's pose at the press is what becomes straight ahead.
+    let press = TrackingRig()
+    press.run(2.5)
+    let atPress: Quat = press.pose.worldOrientation()
+    press.run(0.0873, gyro: SIMD3<Double>(0, 1, 0)) // the press turns the glasses 5 degrees to the left
+    press.pose.recentre(yawDeg: 0, from: atPress)
+    press.run(0.5)
+    check(near(press.pose.yawPitchDeg.yaw, 5, 0.5), "recentred from the press: the 5 deg the press turned stay (\(press.pose.yawPitchDeg.yaw))")
+    press.run(0.0873, gyro: SIMD3<Double>(0, -1, 0)) // and back as the button is let go
+    press.run(0.5)
+    check(near(press.pose.yawPitchDeg.yaw, 0, 0.5), "so once the glasses settle back, straight ahead (\(press.pose.yawPitchDeg.yaw))")
+
     // A head 25 degrees up: a plain recentre keeps its pitch, so the room stays level with gravity.
     let up = TrackingRig()
     up.run(2.5)

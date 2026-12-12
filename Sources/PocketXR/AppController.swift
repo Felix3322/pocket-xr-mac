@@ -51,6 +51,11 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
     private var headPose: HeadPose?
     private var imu: ImuReader?
     private var hidImu: HidImuReader?
+    /// The XBX's buttons, turned into presses (GlassesButtons).
+    private var buttonReader = GlassesButtonReader()
+    /// The head's world orientation when the glasses' X went down: its tap recentres from there, not from the moment
+    /// it came up, when the press may still be moving the glasses on the head.
+    private var xDownPose: Quat?
     // Rates counted on the tick, not per drawn frame (RateMeter), and what the USB HID diagnostic has logged.
     private var framesDrawn = 0
     /// What the renderer last drew, for the log: the drawable's size and whether it was side by side.
@@ -335,6 +340,9 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         glasses = g
         state.glassesName = g?.name
         state.glassesFamily = g?.family
+        buttonReader.reset()
+        xDownPose = nil
+        state.glassesButtons = g.map { $0.family == .air && AirImuProtocol.isXbx($0.product) } == true ? GlassesButtonsShown() : nil
         state.glassesKey = g?.key
         state.glassesAxes = g?.axes ?? .aura
         let fovY = GlassesOptics.fovYDeg(glasses: g)
@@ -437,6 +445,12 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         tapFeed.restart()
         if useHid {
             let r = HidImuReader(glasses: g) { f.report($0); tapFeed.feed($0) }
+            r.onButton = { [weak self] e in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.glassesButton(e) } }
+            }
+            r.onButtonsTaken = { [weak self] in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.state.glassesButtons?.taken = true } }
+            }
             r.start()
             hidImu = r
         } else {
@@ -1072,7 +1086,50 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
         recentre()
     }
 
-    func recentre() {
+    func recentre() { recentre(from: nil) }
+
+    // MARK: the glasses' own buttons
+
+    /// One button message from the XBX (on the main thread).
+    private func glassesButton(_ e: GlassesButtonEvent) {
+        if e.button == .x && e.happening == .pressed { xDownPose = headPose?.worldOrientation() }
+        let presses = buttonReader.take(e, now: ProcessInfo.processInfo.systemUptime)
+        state.glassesButtons?.held = buttonReader.held
+        presses.forEach(glassesPress)
+        settleGlassesButtonsSoon()
+    }
+
+    /// Glasses that send only down and up: their press is done once no click or long press of their own follows.
+    private func settleGlassesButtonsSoon() {
+        guard buttonReader.hasWaiting else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + GlassesButtonReader.settleS + 0.05) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.buttonReader.settle(now: ProcessInfo.processInfo.systemUptime).forEach(self.glassesPress)
+                self.settleGlassesButtonsSoon()
+            }
+        }
+    }
+
+    private func glassesPress(_ p: GlassesPress) {
+        plog("glasses button: \(p.button.title) \(p.long ? "held" : "tapped"): \(p.job.title)")
+        switch p.job {
+        case .recentre:
+            recentre(from: xDownPose)
+            xDownPose = nil
+        case .level:
+            levelHeadTracking()
+        case .brighter:
+            store.s.brightness = min(store.s.brightness + 0.1, SpaceSettings.brightnessRange.upperBound)
+        case .dimmer:
+            store.s.brightness = max(store.s.brightness - 0.1, SpaceSettings.brightnessRange.lowerBound)
+        }
+        state.glassesButtons?.last = p
+        state.glassesButtons?.presses += 1
+    }
+
+    /// Recentres; with [head], from the head's world orientation at that earlier moment (the glasses' X going down).
+    private func recentre(from head: Quat?) {
         if state.steady {
             settings?.recentreCanvas()
             resetSteadyScroll()
@@ -1095,7 +1152,7 @@ final class AppController: NSObject, NSMenuDelegate, AppActions {
             } else {
                 target = SpaceLayout.middle(placements)
             }
-            headPose?.recentre(yawDeg: target.yawDeg, pitchDeg: target.pitchDeg)
+            headPose?.recentre(yawDeg: target.yawDeg, pitchDeg: target.pitchDeg, from: head)
             plog(String(format: "recentre: screen %@ at yaw %+.1f, pitch %+.1f, mode %@",
                         lookedAt.map(String.init) ?? "middle", target.yawDeg, target.pitchDeg, store.s.trackingMode.rawValue))
         }

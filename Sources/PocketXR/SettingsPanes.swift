@@ -698,6 +698,9 @@ struct SettingsGlassesPane: View {
     var body: some View {
         SettingsPaneScaffold(.glasses) {
             connectedCard.settingsArrive(1)
+            if let buttons = state.glassesButtons {
+                GlassesButtonsCard(shown: buttons, hidTracking: store.s.hidTracking).settingsArrive(1)
+            }
             steadyCard.settingsArrive(2)
             recordingCard.settingsArrive(3)
             experimentalCard.settingsArrive(4)
