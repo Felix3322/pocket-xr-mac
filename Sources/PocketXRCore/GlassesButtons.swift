@@ -164,11 +164,14 @@ public struct GlassesButtonReader: Sendable {
             }
             return []
         case .click, .longPress:
+            // The glasses' word ends the press, but how long it was held decides tap or hold: an XBX A01+ (firmware
+            // 19.1.01.125, 11 Dec 2026) sent a click after X was held 1.7 and 1.8 s, never a long press.
+            let measured = waiting.first(where: { $0.button == b })?.long
+                ?? downAt[b].map { now - $0 >= Self.longS } ?? false
             held.remove(b)
             downAt[b] = nil
-            // The glasses said what it was: an up of the same button waiting for it is that press.
             waiting.removeAll { $0.button == b }
-            return [GlassesPress(b, long: e.happening == .longPress)]
+            return [GlassesPress(b, long: e.happening == .longPress || measured)]
         case .other:
             return []
         }

@@ -39,6 +39,11 @@ func glassesButtonChecks() {
     _ = r.take(ev(1, 17), now: 11.1)
     check(r.take(ev(1, 3), now: 11.15) == [GlassesPress(.x, long: true)], "the glasses' long press: X held")
     check(r.settle(now: 20).isEmpty, "once")
+    // Held 1.8 s, and the glasses still say click (an XBX A01+, 11 Dec 2026): the hold counts, not their word.
+    _ = r.take(ev(1, 16), now: 20)
+    _ = r.take(ev(1, 17), now: 21.8)
+    check(r.take(ev(1, 1), now: 21.82) == [GlassesPress(.x, long: true)], "X held 1.8 s then a click from the glasses: held")
+    check(r.settle(now: 25).isEmpty, "once")
     // Firmware that sends only down and up: worked out after the wait.
     _ = r.take(ev(2, 16), now: 30)
     _ = r.take(ev(2, 17), now: 30.1)
